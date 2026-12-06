@@ -214,7 +214,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .pick span{font-size:15px;color:var(--mut)}
 .now{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .now b{flex:1;font-weight:600}
-.now label{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.opts em u{text-decoration:none;font:600 7.5px/1 'Inter Tight',sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;padding:1px 4px;border-radius:5px;background:rgba(47,180,255,.12);color:#9fd8ff;vertical-align:1px}
+.opts button.rv i{transform:scaleX(-1)}
 .now input,.trow label input{width:22px;height:22px;accent-color:var(--neon)}
 .ctl{display:grid;gap:2px}
 .ctl label{font-size:13px;color:var(--mut);font-weight:600}
@@ -444,7 +445,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
 <div class="msg" id="msg" role="status" aria-live="polite"></div>
 <div id="park" hidden><div id="ctlBox">
-  <div class="now"><b id="nowName">Escolha um efeito</b><label><input type="checkbox" id="rev"> Inverter</label></div>
+  <div class="now"><b id="nowName">Escolha um efeito</b></div>
   <div class="ctl">
     <label for="spd">Velocidade</label>
     <div class="sl"><input type="range" id="spd" min="0" max="100" value="60"><output id="spdO">60</output></div>
@@ -545,7 +546,7 @@ const NAME={};GROUPS.forEach(([g,l])=>l.forEach(([id,n])=>NAME[id]=g.replace(/ \
 const nameOf=(id,rev)=>(NAME[id]||NAME[id-1]&&(NAME[id-1]+' (inv.)')||('Efeito '+id))+(rev?' (invertido)':'');
 
 
-let cur={id:null,rev:false},curKind='fx',lastCol=[47,180,255];
+let cur={id:null},curKind='fx',lastCol=[47,180,255];
 const hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
 /* Estilo + cores */
 const HX={R:'#ff2a2a',G:'#22e05a',B:'#2a5bff',Y:'#ffd21f',C:'#1fe0ff',P:'#a63bff',W:'#ffffff'};
@@ -575,15 +576,16 @@ const STYLES=[
  {n:'Pulando',d:'Troca de cor de uma vez',o:[o(193,'7'),o(194,'RGB'),o(195,'YCP')]},
  {n:'Piscando',d:'Estrobo',o:[o(196,'7'),o(197,'RGB'),o(198,'YCP')]},
 ];
+STYLES.forEach(st=>{st.o=st.o.flatMap(x=>PAIRED.has(x.id)?[x,Object.assign({},x,{id:x.id+1,rv:1})]:[x])});
 let styI=store.get('melkSty',0);
-const optLabel=x=>x.nm?x.nm:x.unk?('Ponto #'+x.id):x.dot?(x.dot==='7'?'7 cores em '+NM[x.c]:NM[x.dot]+' em '+NM[x.c]):x.six?('6 cores → '+NM[x.c]):(lbl(x.c)+(x.co?' (abre/fecha)':''));
-STYLES.forEach(st=>st.o.forEach(x=>{if(!x.unk)NAME[x.id]=st.n+' · '+optLabel(x)}));
+const optLabel=x=>x.nm?x.nm:x.unk?('Ponto #'+(x.rv?x.id-1:x.id)):x.dot?(x.dot==='7'?'7 cores em '+NM[x.c]:NM[x.dot]+' em '+NM[x.c]):x.six?('6 cores → '+NM[x.c]):(lbl(x.c)+(x.co?' (abre/fecha)':''));
+STYLES.forEach(st=>st.o.forEach(x=>{NAME[x.id]=x.unk?(st.n+' · Ponto #'+(x.rv?x.id-1:x.id)+(x.rv?' (invertido)':'')):st.n+' · '+optLabel(x)+(x.rv?' (invertido)':'')}));
 const thumb=x=>x.unk?'repeating-linear-gradient(45deg,#3a2b44 0 6px,#2a2030 6px 12px)':bgOf(x.c);
 function drawSty(){
   $('acc').innerHTML=STYLES.map((st,i)=>{const mix=[...new Set(st.o.filter(x=>!x.unk).flatMap(x=>x.c==='7'?['7']:x.c.split('')))];
     const th=mix.includes('7')||mix.length>4?RAINBOW:`linear-gradient(90deg,${mix.map(k=>HX[k]).join(',')})`;
     return `<details class="acc" data-i="${i}"${i===styI?' open':''}><summary><span class="th" style="background:${th}"></span><span class="tt"><b>${st.n}</b><small>${st.d}</small></span><span class="cnt2">${st.o.length}</span></summary>
-    <div class="body"><div class="opts">${st.o.map(x=>`<button data-id="${x.id}"><em>${x.id}</em><i style="background:${thumb(x)}">${x.dot?`<b style="background:${x.dot==='7'?RAINBOW:HX[x.dot]}"></b>`:''}</i><span></span></button>`).join('')}</div>${st.n==='Ponto sobre fundo'?'<p class="note">As opções com listras ainda não foram identificadas: teste para ver as cores.</p>':''}<div class="ctlIn"></div></div></details>`}).join('');
+    <div class="body"><div class="opts">${st.o.map(x=>`<button data-id="${x.id}"${x.rv?' class="rv"':''}><em>${x.id}${x.rv?'<u>invertido</u>':''}</em><i style="background:${thumb(x)}">${x.dot?`<b style="background:${x.dot==='7'?RAINBOW:HX[x.dot]}"></b>`:''}</i><span></span></button>`).join('')}</div>${st.n==='Ponto sobre fundo'?'<p class="note">As opções com listras ainda não foram identificadas: teste para ver as cores.</p>':''}<div class="ctlIn"></div></div></details>`}).join('');
   $('acc').querySelectorAll('.acc').forEach(d=>{const st=STYLES[+d.dataset.i];d.querySelectorAll('.opts span').forEach((el,k)=>el.textContent=optLabel(st.o[k]))});
   markSel();
 }
@@ -593,29 +595,28 @@ function placeCtl(){
   const d=btn&&btn.closest('.acc');
   (d&&d.open?d.querySelector('.ctlIn'):document.querySelector('.slot[data-slot="efeitos"]')).appendChild($('ctlBox'));
 }
-function markSel(){const r=$('rev').checked;document.querySelectorAll('.opts button,.fx button').forEach(b=>{const id=+b.dataset.id,on=id===cur.id;b.classList.toggle('sel',on);const e=b.querySelector('em');if(e)e.textContent=on&&r&&PAIRED.has(id)?id+1:id})}
+function markSel(){document.querySelectorAll('.opts button,.fx button').forEach(b=>b.classList.toggle('sel',+b.dataset.id===cur.id))}
 $('acc').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('acc'))return;
   if(d.open){$('acc').querySelectorAll('.acc[open]').forEach(o=>{if(o!==d)o.open=false});styI=+d.dataset.i;store.set('melkSty',styI);setTimeout(()=>d.scrollIntoView({block:'nearest',behavior:'smooth'}),50)}
   placeCtl()},true);
 $('acc').onclick=e=>{const b=e.target.closest('.opts button');if(b)pick(+b.dataset.id)};
 const OPT={};STYLES.forEach(st=>st.o.forEach(x=>OPT[x.id]=x));
-function beamFx(id){const b=$('beam'),x=OPT[id]||OPT[id-1];b.classList.remove('solid');b.classList.add('live');if(x&&x.c!=='?'){const g=x.dot&&x.dot!=='7'?`linear-gradient(90deg,${HX[x.c]} 0 44%,${HX[x.dot]} 46% 54%,${HX[x.c]} 56%)`:bgOf(x.c==='7'||x.dot==='7'?'7':x.c);b.style.background=g.startsWith('linear')&&!g.includes('0 44%')?g.replace('90deg,','90deg,')+'':g;b.style.backgroundSize='200% 100%'}else b.style.background=''}
-function beamReset(live){const b=$('beam');b.classList.remove('solid');b.classList.toggle('live',!!live);b.style.background='';b.style.boxShadow=''}
-function beamCol(rgb){const b=$('beam');b.classList.remove('live');b.classList.add('solid');b.style.background=`rgb(${rgb.join(',')})`;b.style.boxShadow=`0 0 18px rgb(${rgb.join(',')})`}
+function beamFx(id){const b=$('beam'),x=OPT[id]||OPT[id-1];b.classList.remove('solid');b.classList.add('live');b.style.animationDirection=x&&x.rv?'reverse':'';b.style.transform=x&&x.rv?'scaleX(-1)':'';if(x&&x.c!=='?'){const g=x.dot&&x.dot!=='7'?`linear-gradient(90deg,${HX[x.c]} 0 44%,${HX[x.dot]} 46% 54%,${HX[x.c]} 56%)`:bgOf(x.c==='7'||x.dot==='7'?'7':x.c);b.style.background=g.startsWith('linear')&&!g.includes('0 44%')?g.replace('90deg,','90deg,')+'':g;b.style.backgroundSize='200% 100%'}else b.style.background=''}
+function beamReset(live){const b=$('beam');b.style.animationDirection='';b.style.transform='';b.classList.remove('solid');b.classList.toggle('live',!!live);b.style.background='';b.style.boxShadow=''}
+function beamCol(rgb){const b=$('beam');b.style.animationDirection='';b.style.transform='';b.classList.remove('live');b.classList.add('solid');b.style.background=`rgb(${rgb.join(',')})`;b.style.boxShadow=`0 0 18px rgb(${rgb.join(',')})`}
 const realId=(id,rev)=>id+(PAIRED.has(id)&&rev?1:0);
 async function playEffect(id,rev,spd,bri){
-  beamFx(id);$('beam').style.boxShadow='';
+  beamFx(realId(id,rev));$('beam').style.boxShadow='';
   await send(P.effect(realId(id,rev)));
   if(spd!=null)await send(P.speed(spd));
   if(bri!=null)await send(P.bri(bri));
 }
 function pick(id){
-  stopSeq();cur={id,rev:$('rev').checked};curKind='fx';
+  stopSeq();cur={id};curKind='fx';
   markSel();placeCtl();
-  $('nowName').textContent=nameOf(id,cur.rev&&PAIRED.has(id));
-  playEffect(id,cur.rev,+$('spd').value);
+  $('nowName').textContent=nameOf(id);
+  playEffect(id,false,+$('spd').value);
 }
-$('rev').onchange=()=>{if(cur.id!=null)pick(cur.id)};
 const sendSpd=thr(v=>send(P.speed(v)),120),sendBri=thr(v=>send(P.bri(v)),120);
 $('spd').oninput=e=>{$('spdO').textContent=e.target.value;sendSpd(+e.target.value)};
 const syncBri=v=>{['bri','briC'].forEach(k=>$(k).value=v);$('briO').textContent=v;$('briCO').textContent=v;sendBri(+v)};
@@ -629,7 +630,7 @@ $('xO').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('xUp').onclick=()=>xGo(1);$('xDn').onclick=()=>xGo(-1);
 
 /* Sequência */
-const stepName=s=>s.col?'Cor sólida '+hex(s.col).toUpperCase():nameOf(s.id,s.rev&&PAIRED.has(s.id));
+const stepName=s=>s.col?'Cor sólida '+hex(s.col).toUpperCase():nameOf(realId(s.id,s.rev));
 let seq=store.get('melkSeq',[]),saved=store.get('melkSaved',[]),seqT=null,seqI=-1,seqOn=false;
 function drawSeq(){
   $('seq').innerHTML=seq.length?seq.map((s,i)=>`<div class="step${i===seqI&&seqOn?' cur':''}" data-i="${i}"><b>${s.col?`<span class="swc" style="background:${hex(s.col)}"></span>`:''}<span></span></b>
@@ -642,7 +643,7 @@ function drawSeq(){
 const addColStep=()=>{seq.push({col:[...lastCol],secs:15,bri:+$('bri').value});drawSeq();showMsg('Cor adicionada à playlist')};
 $('addCol').onclick=addColStep;
 $('addSeq').onclick=()=>{if(curKind==='color')return addColStep();if(cur.id==null){showMsg('Escolha um efeito ou uma cor primeiro.');return}
-  seq.push({id:cur.id,rev:$('rev').checked,secs:15,spd:+$('spd').value,bri:+$('bri').value});drawSeq();showMsg('Adicionado à playlist: '+nameOf(cur.id,$('rev').checked&&PAIRED.has(cur.id)))};
+  seq.push({id:cur.id,secs:15,spd:+$('spd').value,bri:+$('bri').value});drawSeq();showMsg('Adicionado à playlist: '+nameOf(cur.id))};
 $('seq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.step').dataset.i;
   if(b.dataset.a==='del')seq.splice(i,1);else if(b.dataset.a==='up'&&i>0)[seq[i-1],seq[i]]=[seq[i],seq[i-1]];drawSeq()};
 $('seq').onchange=e=>{const f=e.target.dataset.f;if(!f)return;const i=+e.target.closest('.step').dataset.i;
