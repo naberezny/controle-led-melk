@@ -60,7 +60,7 @@ h4{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px;letter-spac
     <div class="slide">
       <div class="art"><svg viewBox="0 0 300 200" aria-hidden="true"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#2fb4ff"/><stop offset=".5" stop-color="#a64bff"/><stop offset="1" stop-color="#2fb4ff"/></linearGradient><filter id="bl"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="M20 140 C80 40,140 180,200 80 S280 60,285 100" fill="none" stroke="url(#g1)" stroke-width="14" stroke-linecap="round" filter="url(#bl)" opacity=".9"/><path d="M20 140 C80 40,140 180,200 80 S280 60,285 100" fill="none" stroke="url(#g1)" stroke-width="5" stroke-linecap="round"/></svg></div>
       <h2>Sua fita LED, do seu jeito</h2>
-      <p>Controle a fita MELK pelo navegador: cores, efeitos, shows, música e timer. Sem instalar nada.</p>
+      <p>Controle a fita MELK pelo navegador: cores, efeitos, playlists, música e timer. Sem instalar nada.</p>
     </div>
     <div class="slide">
       <div class="art"><svg viewBox="0 0 300 200" aria-hidden="true"><rect x="105" y="20" width="90" height="160" rx="16" fill="none" stroke="#2fb4ff" stroke-width="3" style="filter:drop-shadow(0 0 8px #2fb4ff)"/><path d="M150 70 l18 16 -18 16 v-48 l18 16 -18 16" fill="none" stroke="#cdeaff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #2fb4ff)"/><circle cx="150" cy="160" r="5" fill="#2fb4ff"/><path d="M215 60 a40 40 0 0 1 0 60 M232 45 a62 62 0 0 1 0 90" fill="none" stroke="#2fb4ff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg></div>
@@ -77,11 +77,11 @@ h4{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px;letter-spac
       <p>Toque em <strong>Conectar</strong> e escolha <strong>MELK-OA10</strong> na lista que o Chrome mostrar. Pronto: a fita fica sob seu controle.</p>
     </div>
     <div class="slide">
-      <div class="art"><svg viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke="#2fb4ff" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #2fb4ff)"><rect x="20" y="40" width="70" height="56" rx="12"/><rect x="115" y="40" width="70" height="56" rx="12"/><rect x="210" y="40" width="70" height="56" rx="12"/><rect x="67" y="112" width="70" height="56" rx="12"/><rect x="163" y="112" width="70" height="56" rx="12"/></g><g fill="#cdeaff" font-family="Inter Tight,sans-serif" font-size="13" text-anchor="middle"><text x="55" y="73">Sólida</text><text x="150" y="73">Efeitos</text><text x="245" y="73">Show</text><text x="102" y="145">Música</text><text x="198" y="145">Timer</text></g></svg></div>
+      <div class="art"><svg viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke="#2fb4ff" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #2fb4ff)"><rect x="20" y="40" width="70" height="56" rx="12"/><rect x="115" y="40" width="70" height="56" rx="12"/><rect x="210" y="40" width="70" height="56" rx="12"/><rect x="67" y="112" width="70" height="56" rx="12"/><rect x="163" y="112" width="70" height="56" rx="12"/></g><g fill="#cdeaff" font-family="Inter Tight,sans-serif" font-size="13" text-anchor="middle"><text x="55" y="73">Sólida</text><text x="150" y="73">Efeitos</text><text x="245" y="73">Playlist</text><text x="102" y="145">Música</text><text x="198" y="145">Timer</text></g></svg></div>
       <h2>Explore pelas abas</h2>
       <ul>
         <li><b>✦</b><span><strong>Efeitos:</strong> escolha o tipo de animação e as cores.</span></li>
-        <li><b>▶</b><span><strong>Show:</strong> junte efeitos numa sequência com tempo, velocidade e brilho.</span></li>
+        <li><b>▶</b><span><strong>Playlist:</strong> junte efeitos e cores numa sequência com tempo, velocidade e brilho.</span></li>
         <li><b>?</b><span>Toque no <strong>?</strong> no topo para rever este guia.</span></li>
       </ul>
     </div>
@@ -153,7 +153,8 @@ h4{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px;letter-spac
 <style>
 /* ---------- App ---------- */
 #scrMain{flex-direction:column;max-width:600px;margin:0 auto;padding:0 16px calc(96px + var(--safe))}
-.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 0 10px;background:linear-gradient(var(--bg) 70%,transparent)}
+.top{position:sticky;top:0;z-index:10;padding:max(12px,env(safe-area-inset-top)) 0 4px;margin:0 -16px;padding-left:16px;padding-right:16px;background:linear-gradient(var(--bg) 82%,rgba(13,10,20,0))}
+.topRow{display:flex;align-items:center;gap:10px}
 .dev{flex:1;display:flex;align-items:center;gap:10px;min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 12px}
 .dev .d{width:10px;height:10px;border-radius:50%;background:#5b5470;flex:none}
 #st.on .d{background:#3dffa8;box-shadow:0 0 10px #3dffa8}
@@ -163,8 +164,9 @@ h4{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px;letter-spac
 #st.on #bRe{display:none}
 .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
 .ic svg{width:22px;height:22px}
-.beam{height:10px;border-radius:5px;margin:4px 0 14px;background:linear-gradient(90deg,#ff3b3b,#ffd23b,#3bff8a,#3bd8ff,#7a5cff,#ff3bd2,#ff3b3b);background-size:200% 100%;opacity:.25;transition:opacity .3s;box-shadow:0 0 18px rgba(47,180,255,.25)}
+.beam{height:10px;border-radius:5px;margin:12px 0 10px;background:linear-gradient(90deg,#ff3b3b,#ffd23b,#3bff8a,#3bd8ff,#7a5cff,#ff3bd2,#ff3b3b);background-size:200% 100%;opacity:.25;transition:opacity .3s;box-shadow:0 0 18px rgba(47,180,255,.25)}
 .beam.live{opacity:1;animation:mv 3s linear infinite}
+.beam.solid{opacity:1;animation:none}
 @keyframes mv{to{background-position:200% 0}}
 .pw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .pw button{min-height:52px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -192,12 +194,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 [data-screen=connect] .msg{bottom:calc(20px + var(--safe))}
 </style>
 <section class="screen" id="scrMain" aria-label="Controle">
-  <header class="top">
+  <header class="top"><div class="topRow">
     <div class="dev" id="st"><span class="d"></span><div><b id="stTxt">Desconectado</b><small id="stSub">MELK-OA10</small></div><button class="nb" id="bRe">Conectar</button></div>
     <button class="ic" id="bHelp" aria-label="Rever tutorial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button>
     <button class="ic" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  </header>
-  <div class="beam" id="beam"></div>
+  </div><div class="beam" id="beam" aria-hidden="true"></div></header>
   <div class="pw">
     <button id="bOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>Ligar</button>
     <button id="bOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M8 8l8 8"/></svg>Desligar</button>
@@ -284,12 +285,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   <div class="tab" id="t-cor">
     <section class="card">
       <h3>Cor sólida</h3>
-      <p class="lead">A fita inteira numa cor, sem animação. Também pode entrar no seu Show.</p>
+      <p class="lead">A fita inteira numa cor, sem animação. Também pode entrar na sua playlist.</p>
       <div class="sw" id="sw"></div>
       <label class="pick"><input type="color" id="cp" value="#2fb4ff"><span>Escolher qualquer cor</span></label>
       <h4>BRILHO</h4>
       <div class="sl"><input type="range" id="briC" min="1" max="100" value="100" aria-label="Brilho"><output id="briCO">100</output></div>
-      <button class="add" id="addCol"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar cor ao Show</button>
+      <button class="add" id="addCol"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar cor à playlist</button>
     </section>
   </div>
 
@@ -314,14 +315,14 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
   <div class="tab" id="t-seq">
     <section class="card">
-      <h3>Meu show</h3>
-      <p class="lead">Junte efeitos em sequência. Cada um tem a própria duração, velocidade e brilho.</p>
+      <h3>Minha playlist</h3>
+      <p class="lead">Junte efeitos e cores em sequência. Cada item tem a própria duração, velocidade e brilho.</p>
       <div class="seq" id="seq"></div>
-      <div class="play"><button class="pl" id="sPlay">▶ Tocar show</button><button id="sStop">■ Parar</button></div>
-      <h4>SHOWS SALVOS</h4>
-      <div class="sv2"><input type="text" id="sName" placeholder="Nome do show" maxlength="40"><button id="sSave">Salvar</button></div>
+      <div class="play"><button class="pl" id="sPlay">▶ Tocar playlist</button><button id="sStop">■ Parar</button></div>
+      <h4>PLAYLISTS SALVAS</h4>
+      <div class="sv2"><input type="text" id="sName" placeholder="Nome da playlist" maxlength="40"><button id="sSave">Salvar</button></div>
       <div class="mine" id="mine"></div>
-      <p class="note">Mantenha esta página aberta e a tela ligada enquanto o show toca.</p>
+      <p class="note">Mantenha esta página aberta e a tela ligada enquanto a playlist toca.</p>
     </section>
   </div>
 
@@ -366,15 +367,15 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   </div>
 
   <div class="mini" id="mini">
-    <div class="mi" id="miOpen" role="button" tabindex="0" aria-label="Abrir o show"><b id="miT">Meu show</b><small id="miS">Vazio</small></div>
-    <button class="nb" id="miAdd" aria-label="Adicionar efeito atual ao show"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button class="nb pri" id="miPlay" aria-label="Tocar ou parar o show"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="mi" id="miOpen" role="button" tabindex="0" aria-label="Abrir a playlist"><b id="miT">Minha playlist</b><small id="miS">Vazio</small></div>
+    <button class="nb" id="miAdd" aria-label="Adicionar o atual à playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="nb pri" id="miPlay" aria-label="Tocar ou parar a playlist"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Seções">
     <button role="tab" data-t="cor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Sólida</button>
     <button role="tab" data-t="efeitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Efeitos</button>
-    <button role="tab" data-t="seq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 15l4 3-4 3z" fill="currentColor"/></svg>Show</button>
+    <button role="tab" data-t="seq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 15l4 3-4 3z" fill="currentColor"/></svg>Playlist</button>
     <button role="tab" data-t="mus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Música</button>
     <button role="tab" data-t="tim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button>
   </nav>
@@ -429,7 +430,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <label for="bri">Brilho</label>
     <div class="sl"><input type="range" id="bri" min="1" max="100" value="100"><output id="briO">100</output></div>
   </div>
-  <button class="add" id="addSeq"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar ao Show</button>
+  <button class="add" id="addSeq"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar à playlist</button>
 </div></div>
 </div>
 <script>
@@ -494,7 +495,7 @@ async function connect(){
 }
 $('bCon').onclick=connect;
 $('bOn').onclick=()=>send(P.power(true));
-$('bOff').onclick=()=>{stopSeq();send(P.power(false));$('beam').classList.remove('live')};
+$('bOff').onclick=()=>{stopSeq();send(P.power(false));beamReset(false)};
 
 /* Catálogo de efeitos */
 const COR=['Vermelho','Verde','Azul','Amarelo','Ciano','Roxo','Branco'];
@@ -567,9 +568,13 @@ function drawSty(){
 function markSel(){document.querySelectorAll('.opts button,.fx button').forEach(b=>b.classList.toggle('sel',+b.dataset.id===cur.id))}
 $('sty').onclick=e=>{const b=e.target.closest('button');if(!b)return;styI=+b.dataset.i;store.set('melkSty',styI);drawSty()};
 $('opts').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.id)};
+const OPT={};STYLES.forEach(st=>st.o.forEach(x=>OPT[x.id]=x));
+function beamFx(id){const b=$('beam'),x=OPT[id]||OPT[id-1];b.classList.remove('solid');b.classList.add('live');if(x&&x.c!=='?'){const g=x.dot&&x.dot!=='7'?`linear-gradient(90deg,${HX[x.c]} 0 44%,${HX[x.dot]} 46% 54%,${HX[x.c]} 56%)`:bgOf(x.c==='7'||x.dot==='7'?'7':x.c);b.style.background=g.startsWith('linear')&&!g.includes('0 44%')?g.replace('90deg,','90deg,')+'':g;b.style.backgroundSize='200% 100%'}else b.style.background=''}
+function beamReset(live){const b=$('beam');b.classList.remove('solid');b.classList.toggle('live',!!live);b.style.background='';b.style.boxShadow=''}
+function beamCol(rgb){const b=$('beam');b.classList.remove('live');b.classList.add('solid');b.style.background=`rgb(${rgb.join(',')})`;b.style.boxShadow=`0 0 18px rgb(${rgb.join(',')})`}
 const realId=(id,rev)=>id+(PAIRED.has(id)&&rev?1:0);
 async function playEffect(id,rev,spd,bri){
-  $('beam').classList.add('live');
+  beamFx(id);$('beam').style.boxShadow='';
   await send(P.effect(realId(id,rev)));
   if(spd!=null)await send(P.speed(spd));
   if(bri!=null)await send(P.bri(bri));
@@ -596,14 +601,14 @@ function drawSeq(){
   $('seq').innerHTML=seq.length?seq.map((s,i)=>`<div class="step${i===seqI&&seqOn?' cur':''}" data-i="${i}"><b>${s.col?`<span class="swc" style="background:${hex(s.col)}"></span>`:''}<span></span></b>
   <span class="acts"><button data-a="up" aria-label="Subir">↑</button><button data-a="del" aria-label="Remover">✕</button></span>
   <span class="p"><label>Duração (s) <input type="number" data-f="secs" min="2" max="600" value="${s.secs}"></label><label>Veloc. <input type="number" data-f="spd" min="0" max="100" value="${s.col?'':s.spd}" ${s.col?'disabled placeholder="—"':''}></label><label>Brilho <input type="number" data-f="bri" min="1" max="100" value="${s.bri??100}"></label></span></div>`).join('')
-  :'<div class="empty">Seu show está vazio. Escolha um efeito em <b>Efeitos</b> ou uma cor em <b>Sólida</b>, e toque em <b>Adicionar</b>.</div>';
+  :'<div class="empty">Sua playlist está vazia. Escolha um efeito em <b>Efeitos</b> ou uma cor em <b>Sólida</b>, e toque em <b>Adicionar</b>.</div>';
   $('seq').querySelectorAll('.step b > span:last-child').forEach((el,i)=>el.textContent=(i+1)+'. '+stepName(seq[i]));
   store.set('melkSeq',seq);miUpd();
 }
-const addColStep=()=>{seq.push({col:[...lastCol],secs:15,bri:+$('bri').value});drawSeq();showMsg('Cor adicionada ao show')};
+const addColStep=()=>{seq.push({col:[...lastCol],secs:15,bri:+$('bri').value});drawSeq();showMsg('Cor adicionada à playlist')};
 $('addCol').onclick=addColStep;
 $('addSeq').onclick=()=>{if(curKind==='color')return addColStep();if(cur.id==null){showMsg('Escolha um efeito ou uma cor primeiro.');return}
-  seq.push({id:cur.id,rev:$('rev').checked,secs:15,spd:+$('spd').value,bri:+$('bri').value});drawSeq();showMsg('Adicionado ao show: '+nameOf(cur.id,$('rev').checked&&PAIRED.has(cur.id)))};
+  seq.push({id:cur.id,rev:$('rev').checked,secs:15,spd:+$('spd').value,bri:+$('bri').value});drawSeq();showMsg('Adicionado à playlist: '+nameOf(cur.id,$('rev').checked&&PAIRED.has(cur.id)))};
 $('seq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.step').dataset.i;
   if(b.dataset.a==='del')seq.splice(i,1);else if(b.dataset.a==='up'&&i>0)[seq[i-1],seq[i]]=[seq[i],seq[i-1]];drawSeq()};
 $('seq').onchange=e=>{const f=e.target.dataset.f;if(!f)return;const i=+e.target.closest('.step').dataset.i;
@@ -611,21 +616,21 @@ $('seq').onchange=e=>{const f=e.target.dataset.f;if(!f)return;const i=+e.target.
 async function stepSeq(){
   if(!seqOn||!seq.length)return;
   seqI=(seqI+1)%seq.length;const s=seq[seqI];drawSeq();
-  if(s.col){$('beam').classList.remove('live');await send(P.rgb(...s.col));await send(P.bri(s.bri??+$('bri').value))}
+  if(s.col){beamCol(s.col);await send(P.rgb(...s.col));await send(P.bri(s.bri??+$('bri').value))}
   else await playEffect(s.id,s.rev,s.spd,s.bri??+$('bri').value);
   seqT=setTimeout(stepSeq,s.secs*1000);
 }
 function stopSeq(){if(typeof phStop==='function')phStop(true);seqOn=false;clearTimeout(seqT);seqI=-1;if($('seq'))drawSeq()}
-$('sPlay').onclick=()=>{if(!ch){showMsg('Conecte primeiro à fita.');return}if(!seq.length){showMsg('O show está vazio. Adicione efeitos primeiro.');return}
+$('sPlay').onclick=()=>{if(!ch){showMsg('Conecte primeiro à fita.');return}if(!seq.length){showMsg('A playlist está vazia. Adicione efeitos ou cores primeiro.');return}
   stopSeq();seqOn=true;stepSeq()};
 $('sStop').onclick=stopSeq;
 function drawMine(){
-  $('mine').innerHTML=saved.length?saved.map((s,i)=>`<div><b></b><button data-a="load" data-i="${i}">Abrir</button><button data-a="play" data-i="${i}">▶</button><button data-a="del" data-i="${i}" aria-label="Apagar">✕</button></div>`).join(''):'<p class="note" style="margin:0">Nenhum show salvo ainda.</p>';
+  $('mine').innerHTML=saved.length?saved.map((s,i)=>`<div><b></b><button data-a="load" data-i="${i}">Abrir</button><button data-a="play" data-i="${i}">▶</button><button data-a="del" data-i="${i}" aria-label="Apagar">✕</button></div>`).join(''):'<p class="note" style="margin:0">Nenhuma playlist salva ainda.</p>';
   $('mine').querySelectorAll('b').forEach((el,i)=>el.textContent=saved[i].name+' · '+saved[i].steps.length+' efeitos');
 }
-$('sSave').onclick=()=>{if(!seq.length){showMsg('O show está vazio. Adicione efeitos primeiro.');return}
-  const name=$('sName').value.trim()||('Show '+(saved.length+1));saved.push({name,steps:JSON.parse(JSON.stringify(seq))});
-  store.set('melkSaved',saved);$('sName').value='';drawMine();showMsg('Show salvo: '+name)};
+$('sSave').onclick=()=>{if(!seq.length){showMsg('A playlist está vazia. Adicione efeitos ou cores primeiro.');return}
+  const name=$('sName').value.trim()||('Playlist '+(saved.length+1));saved.push({name,steps:JSON.parse(JSON.stringify(seq))});
+  store.set('melkSaved',saved);$('sName').value='';drawMine();showMsg('Playlist salva: '+name)};
 $('mine').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
   if(b.dataset.a==='del'){saved.splice(i,1);store.set('melkSaved',saved);drawMine();return}
   stopSeq();seq=JSON.parse(JSON.stringify(saved[i].steps));drawSeq();if(b.dataset.a==='play')$('sPlay').click()};
@@ -633,7 +638,7 @@ $('mine').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b
 /* Cor fixa */
 const SW=[[255,0,0],[255,90,0],[255,200,0],[0,255,0],[0,255,160],[0,229,255],[0,60,255],[140,0,255],[255,0,200],[255,255,255]];
 $('sw').innerHTML=SW.map((c,i)=>`<button data-i="${i}" aria-label="Cor ${i+1}" style="background:rgb(${c.join(',')})"></button>`).join('');
-const setColor=rgb=>{stopSeq();lastCol=rgb;curKind='color';$('beam').classList.remove('live');document.documentElement.style.setProperty('--c',`rgb(${rgb.join(',')})`);send(P.rgb(...rgb))};
+const setColor=rgb=>{stopSeq();lastCol=rgb;curKind='color';beamCol(rgb);document.documentElement.style.setProperty('--c',`rgb(${rgb.join(',')})`);send(P.rgb(...rgb))};
 $('sw').onclick=e=>{const b=e.target.closest('button');if(b)setColor(SW[+b.dataset.i])};
 const setColorT=thr(setColor,80);
 $('cp').oninput=e=>{const v=e.target.value;setColorT([1,3,5].map(i=>parseInt(v.slice(i,i+2),16)))};
@@ -643,7 +648,7 @@ const MIC=['Energia 1','Ritmo 1','Espectro 1','Rolagem 1','Energia 2','Ritmo 2',
 let micI=store.get('melkMic',0);
 const drawMic=()=>{$('micSty').innerHTML=MIC.map((n,i)=>`<button data-i="${i}" class="${i===micI?'sel':''}">${n}</button>`).join('')};
 $('micSty').onclick=async e=>{const b=e.target.closest('button');if(!b)return;micI=+b.dataset.i;store.set('melkMic',micI);drawMic();await micStart()};
-async function micStart(){stopSeq();phStop();$('beam').classList.add('live');await send(frame(0x07,[0x01]));await send(frame(0x06,[+$('micSens').value]));await send(frame(0x03,[0x80+micI,0x04]))}
+async function micStart(){stopSeq();phStop();beamReset(true);await send(frame(0x07,[0x01]));await send(frame(0x06,[+$('micSens').value]));await send(frame(0x03,[0x80+micI,0x04]))}
 $('micOn').onclick=micStart;
 $('micOff').onclick=()=>send(frame(0x07,[0x00]));
 const sendMicSens=thr(v=>send(frame(0x06,[v])),150);
@@ -667,7 +672,7 @@ async function phStart(){
   ac.createMediaStreamSource(stream).connect(an);
   const buf=new Uint8Array(an.frequencyBinCount);let avg=0.05,hueT=0;
   await send(frame(0x07,[0x00]));await send(frame(0x03,[0x80,0x04]));
-  $('beam').classList.add('live');
+  beamReset(true);
   const tick=()=>{an.getByteFrequencyData(buf);let sum=0,wsum=0;for(let i=2;i<buf.length;i++){sum+=buf[i];wsum+=buf[i]*i}
     const lvl=sum/(buf.length*255);const cen=sum?wsum/sum:0;avg=avg*0.95+lvl*0.05;
     const gain=+$('phSens').value/40;let v=Math.min(1,Math.max(0,(lvl-avg*0.6)*gain*6));
@@ -722,10 +727,10 @@ showTab(({pers:'efeitos'})[store.get('melkTab','efeitos')]||store.get('melkTab',
 /* Mini player do show */
 function miUpd(){
   if(!$('miT'))return;
-  $('miT').textContent=seqOn&&seq[seqI]?'▶ '+stepName(seq[seqI]):'Meu show';
+  $('miT').textContent=seqOn&&seq[seqI]?'▶ '+stepName(seq[seqI]):'Minha playlist';
   $('miS').textContent=seq.length?(seq.length+(seq.length>1?' efeitos':' efeito'))+(seqOn?' · '+(seqI+1)+' de '+seq.length:' · toque ▶ para tocar'):'Vazio · toque + para adicionar';
   $('miPlay').innerHTML=seqOn?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-  $('miPlay').setAttribute('aria-label',seqOn?'Parar o show':'Tocar o show');
+  $('miPlay').setAttribute('aria-label',seqOn?'Parar a playlist':'Tocar a playlist');
 }
 $('miPlay').onclick=()=>seqOn?stopSeq():$('sPlay').click();
 $('miAdd').onclick=()=>$('addSeq').click();
