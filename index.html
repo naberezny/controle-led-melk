@@ -231,6 +231,26 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .exp output{flex:1;text-align:center;font:800 28px Orbitron,sans-serif;color:#cdeaff;text-shadow:0 0 10px var(--glow)}
 .sty{display:flex;flex-wrap:wrap;gap:8px}
 .sty button{min-height:44px;padding:0 16px;border-radius:22px;font-size:15px}
+.accs{display:grid;gap:10px}
+.acc{background:var(--bg2);border:1px solid var(--line);border-radius:16px;transition:border-color .2s,box-shadow .2s}
+.acc[open]{border-color:rgba(47,180,255,.6);box-shadow:0 0 16px rgba(47,180,255,.2)}
+.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--neon);border-bottom:2px solid var(--neon);transform:rotate(45deg);margin:-4px 4px 0 auto;transition:transform .2s;flex:none}
+.acc[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.acc .th{flex:none;width:46px;height:14px;border-radius:7px;background-size:200% 100%;box-shadow:0 0 10px rgba(47,180,255,.25)}
+.acc[open] .th{animation:mv 3s linear infinite}
+.acc .tt{min-width:0}
+.acc .tt b{display:block;font-weight:600}
+.acc .tt small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
+.acc .cnt2{flex:none;font-size:12px;color:#9fd8ff;border:1px solid rgba(47,180,255,.35);border-radius:10px;padding:2px 8px}
+.acc .body{padding:0 12px 14px}
+.acc .ctlIn:not(:empty){margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.mycols{display:flex;flex-wrap:wrap;gap:10px}
+.mycols .mc{position:relative}
+.mycols .mc>button:first-child{width:52px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.1);box-shadow:0 0 10px var(--sh)}
+.mycols .mc>button:last-child{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:#1d1729;border:1px solid rgba(47,180,255,.6);color:#cdeaff;font-size:13px;line-height:1;display:grid;place-items:center;box-shadow:0 0 8px rgba(47,180,255,.4)}
+.mycols .empty{width:100%;padding:14px}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
 .opts button{display:grid;justify-items:center;gap:8px;padding:12px 6px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:12px;line-height:1.2;color:var(--mut)}
 .opts i{display:block;width:100%;max-width:74px;height:22px;border-radius:11px;position:relative;box-shadow:inset 0 0 0 1px #ffffff22}
@@ -288,6 +308,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <p class="lead">A fita inteira numa cor, sem animação. Também pode entrar na sua playlist.</p>
       <div class="sw" id="sw"></div>
       <label class="pick"><input type="color" id="cp" value="#2fb4ff"><span>Escolher qualquer cor</span></label>
+      <h4>MINHAS CORES</h4>
+      <div class="mycols" id="mycols"></div>
       <h4>BRILHO</h4>
       <div class="sl"><input type="range" id="briC" min="1" max="100" value="100" aria-label="Brilho"><output id="briCO">100</output></div>
       <button class="add" id="addCol"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar cor à playlist</button>
@@ -295,15 +317,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   </div>
 
   <div class="tab" id="t-efeitos">
-    <section class="card steps">
+    <section class="card">
       <h3>Efeitos</h3>
-      <p class="lead">Todos os 213 efeitos gravados na controladora, inclusive os que nenhum app mostra. Escolha o tipo e depois as cores.</p>
-      <div class="stepH">Tipo de efeito</div>
-      <div class="sty" id="sty"></div>
-      <div class="stepH">Cores</div>
-      <div class="opts" id="opts"></div>
-      <p class="note" id="optNote"></p>
-      <div class="stepH">Velocidade, brilho e direção</div>
+      <p class="lead">Todos os 213 efeitos gravados na controladora, inclusive os que nenhum app mostra. Abra um tipo de efeito e escolha as cores.</p>
+      <div class="accs" id="acc"></div>
       <div class="slot" data-slot="efeitos"></div>
       <details class="grp" style="margin-top:14px">
         <summary>Ir direto pelo número</summary>
@@ -557,17 +574,26 @@ const STYLES=[
 let styI=store.get('melkSty',0);
 const optLabel=x=>x.nm?x.nm:x.unk?('Ponto #'+x.id):x.dot?(x.dot==='7'?'7 cores em '+NM[x.c]:NM[x.dot]+' em '+NM[x.c]):x.six?('6 cores → '+NM[x.c]):(lbl(x.c)+(x.co?' (abre/fecha)':''));
 STYLES.forEach(st=>st.o.forEach(x=>{if(!x.unk)NAME[x.id]=st.n+' · '+optLabel(x)}));
+const thumb=x=>x.unk?'repeating-linear-gradient(45deg,#3a2b44 0 6px,#2a2030 6px 12px)':bgOf(x.c);
 function drawSty(){
-  $('sty').innerHTML=STYLES.map((st,i)=>`<button data-i="${i}" class="${i===styI?'sel':''}">${st.n}</button>`).join('');
-  const st=STYLES[styI];
-  $('opts').innerHTML=st.o.map(x=>`<button data-id="${x.id}"><i style="background:${x.unk?'repeating-linear-gradient(45deg,#3a2b44 0 6px,#2a2030 6px 12px)':bgOf(x.c)}">${x.dot?`<b style="background:${x.dot==='7'?RAINBOW:HX[x.dot]}"></b>`:''}</i><span></span></button>`).join('');
-  $('opts').querySelectorAll('span').forEach((el,i)=>el.textContent=optLabel(st.o[i]));
-  $('optNote').textContent=st.d+(st.n==='Ponto sobre fundo'?'. As combinações com ? ainda não foram identificadas: teste para ver as cores.':'')+' · '+st.o.length+' opções, cada uma com versão invertida.';
+  $('acc').innerHTML=STYLES.map((st,i)=>{const mix=[...new Set(st.o.filter(x=>!x.unk).flatMap(x=>x.c==='7'?['7']:x.c.split('')))];
+    const th=mix.includes('7')||mix.length>4?RAINBOW:`linear-gradient(90deg,${mix.map(k=>HX[k]).join(',')})`;
+    return `<details class="acc" data-i="${i}"${i===styI?' open':''}><summary><span class="th" style="background:${th}"></span><span class="tt"><b>${st.n}</b><small>${st.d}</small></span><span class="cnt2">${st.o.length}</span></summary>
+    <div class="body"><div class="opts">${st.o.map(x=>`<button data-id="${x.id}"><i style="background:${thumb(x)}">${x.dot?`<b style="background:${x.dot==='7'?RAINBOW:HX[x.dot]}"></b>`:''}</i><span></span></button>`).join('')}</div>${st.n==='Ponto sobre fundo'?'<p class="note">As opções com listras ainda não foram identificadas: teste para ver as cores.</p>':''}<div class="ctlIn"></div></div></details>`}).join('');
+  $('acc').querySelectorAll('.acc').forEach(d=>{const st=STYLES[+d.dataset.i];d.querySelectorAll('.opts span').forEach((el,k)=>el.textContent=optLabel(st.o[k]))});
   markSel();
 }
+function placeCtl(){
+  if(!document.getElementById('t-efeitos').classList.contains('on'))return;
+  const btn=cur.id==null?null:($('acc').querySelector(`.opts button[data-id="${cur.id}"]`));
+  const d=btn&&btn.closest('.acc');
+  (d&&d.open?d.querySelector('.ctlIn'):document.querySelector('.slot[data-slot="efeitos"]')).appendChild($('ctlBox'));
+}
 function markSel(){document.querySelectorAll('.opts button,.fx button').forEach(b=>b.classList.toggle('sel',+b.dataset.id===cur.id))}
-$('sty').onclick=e=>{const b=e.target.closest('button');if(!b)return;styI=+b.dataset.i;store.set('melkSty',styI);drawSty()};
-$('opts').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.id)};
+$('acc').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('acc'))return;
+  if(d.open){$('acc').querySelectorAll('.acc[open]').forEach(o=>{if(o!==d)o.open=false});styI=+d.dataset.i;store.set('melkSty',styI);setTimeout(()=>d.scrollIntoView({block:'nearest',behavior:'smooth'}),50)}
+  placeCtl()},true);
+$('acc').onclick=e=>{const b=e.target.closest('.opts button');if(b)pick(+b.dataset.id)};
 const OPT={};STYLES.forEach(st=>st.o.forEach(x=>OPT[x.id]=x));
 function beamFx(id){const b=$('beam'),x=OPT[id]||OPT[id-1];b.classList.remove('solid');b.classList.add('live');if(x&&x.c!=='?'){const g=x.dot&&x.dot!=='7'?`linear-gradient(90deg,${HX[x.c]} 0 44%,${HX[x.dot]} 46% 54%,${HX[x.c]} 56%)`:bgOf(x.c==='7'||x.dot==='7'?'7':x.c);b.style.background=g.startsWith('linear')&&!g.includes('0 44%')?g.replace('90deg,','90deg,')+'':g;b.style.backgroundSize='200% 100%'}else b.style.background=''}
 function beamReset(live){const b=$('beam');b.classList.remove('solid');b.classList.toggle('live',!!live);b.style.background='';b.style.boxShadow=''}
@@ -581,7 +607,7 @@ async function playEffect(id,rev,spd,bri){
 }
 function pick(id){
   stopSeq();cur={id,rev:$('rev').checked};curKind='fx';
-  markSel();
+  markSel();placeCtl();
   $('nowName').textContent=nameOf(id,cur.rev&&PAIRED.has(id));
   playEffect(id,cur.rev,+$('spd').value);
 }
@@ -641,7 +667,17 @@ $('sw').innerHTML=SW.map((c,i)=>`<button data-i="${i}" aria-label="Cor ${i+1}" s
 const setColor=rgb=>{stopSeq();lastCol=rgb;curKind='color';beamCol(rgb);document.documentElement.style.setProperty('--c',`rgb(${rgb.join(',')})`);send(P.rgb(...rgb))};
 $('sw').onclick=e=>{const b=e.target.closest('button');if(b)setColor(SW[+b.dataset.i])};
 const setColorT=thr(setColor,80);
-$('cp').oninput=e=>{const v=e.target.value;setColorT([1,3,5].map(i=>parseInt(v.slice(i,i+2),16)))};
+const h2rgb=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16));
+$('cp').oninput=e=>setColorT(h2rgb(e.target.value));
+let myCols=store.get('melkCols',[]);
+function drawMyCols(){
+  $('mycols').innerHTML=myCols.length?myCols.map((c,i)=>`<span class="mc" style="--sh:${c}"><button data-i="${i}" style="background:${c}" aria-label="Usar a cor ${c}"></button><button data-del="${i}" aria-label="Remover a cor ${c}">×</button></span>`).join(''):'<div class="empty">As cores que você escolher no seletor aparecem aqui.</div>';
+}
+$('cp').onchange=e=>{const v=e.target.value.toLowerCase();myCols=[v,...myCols.filter(c=>c!==v)].slice(0,16);store.set('melkCols',myCols);drawMyCols()};
+$('mycols').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del!=null){const c=myCols[+b.dataset.del];myCols.splice(+b.dataset.del,1);store.set('melkCols',myCols);drawMyCols();showMsg('Cor '+c.toUpperCase()+' removida');return}
+  const c=myCols[+b.dataset.i];$('cp').value=c;setColor(h2rgb(c))};
+drawMyCols();
 
 /* Música: microfone da fita */
 const MIC=['Energia 1','Ritmo 1','Espectro 1','Rolagem 1','Energia 2','Ritmo 2','Espectro 2','Rolagem 2'];
@@ -720,7 +756,7 @@ function showTab(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
   const slot=document.querySelector(`.slot[data-slot="${t}"]`);if(slot)slot.appendChild($('ctlBox'));
-  store.set('melkTab',t);
+  store.set('melkTab',t);if(t==='efeitos')placeCtl();
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)};
 showTab(({pers:'efeitos'})[store.get('melkTab','efeitos')]||store.get('melkTab','efeitos'));
