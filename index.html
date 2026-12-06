@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle LED MELK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de controle noturno, direto. IDEA: controle remoto da fita. PICTURE: faixa de luz na cor/efeito atual. COLOUR: preto-ameixa, ciano como acento. TYPE: Inter Tight. LAYOUT: uma coluna, conectar no topo, efeitos, sequência, cor, ajustes. */
+:root{color-scheme:dark;--bg:#120c16;--card:#1d1522;--line:#33283a;--ink:#f3eef6;--mut:#a698ad;--c:#00e5ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:30px;line-height:1.05;margin:0 0 4px;font-weight:700}
+h3{font-size:22px;line-height:1.1;margin:2px 0 12px}
+h4{font-size:15px;font-weight:500;color:var(--mut);margin:16px 0 8px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.sl{display:flex;align-items:center;gap:12px}
+.sl input{flex:1;accent-color:var(--c);height:44px}
+.sl output{width:48px;text-align:right;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.st{font-size:14px;color:var(--mut);margin-bottom:14px}.st b{color:var(--ink);font-weight:500}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#6b5d72;margin-right:6px;vertical-align:1px}
+.on .dot{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+.beam{height:14px;border-radius:7px;margin-bottom:16px;background:linear-gradient(90deg,#ff3b3b,#ffd23b,#3bff8a,#3bd8ff,#7a5cff,#ff3bd2,#ff3b3b);background-size:200% 100%;opacity:.25;transition:opacity .3s}
+.beam.live{opacity:1;animation:mv 3s linear infinite}
+@keyframes mv{to{background-position:200% 0}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.big{min-height:56px;border-radius:14px;font-weight:700;font-size:17px}
+.b-con{background:var(--c);color:#06121a;grid-column:1/-1}
+.b-on{background:#2b3d2f;color:#c9f7d4}.b-off{background:#3d2b2f;color:#f7c9d0}
+.msg{font-size:14px;background:#2e1f1f;border:1px solid #5a3333;border-radius:12px;padding:12px 14px;margin-bottom:14px;display:none}
+.msg.show{display:block}
+</style>
+<h1>Fita LED</h1>
+<div class="st" id="st"><span class="dot"></span><b id="stTxt">Desconectado</b></div>
+<div class="msg" id="msg" role="status"></div>
+<div class="beam" id="beam"></div>
+<div class="row">
+  <button class="big b-con" id="bCon">Conectar à MELK-OA10</button>
+  <button class="big b-on" id="bOn">Ligar</button>
+  <button class="big b-off" id="bOff">Desligar</button>
+</div>
+
+<style>
+.now{display:flex;align-items:center;gap:10px;background:#150f19;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.now b{flex:1;font-weight:500}
+.now label{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.now input{width:20px;height:20px;accent-color:var(--c)}
+.grp{border-top:1px solid var(--line)}
+.grp>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:500}
+.grp>summary::after{content:"▾";color:var(--mut)}
+.grp[open]>summary::after{content:"▴"}
+.fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:12px}
+.fx button{min-height:48px;border-radius:10px;background:#2a2030;font-size:14px;text-align:left;padding:6px 10px;line-height:1.25}
+.fx button small{display:block;color:var(--mut);font-size:11px}
+.fx button.sel{background:var(--c);color:#06121a;font-weight:700}
+.fx button.sel small{color:#06121a}
+.exp{display:flex;align-items:center;gap:8px}
+.exp button{min-height:52px;min-width:56px;border-radius:12px;background:#2a2030;font-size:20px;font-weight:700}
+.exp output{flex:1;text-align:center;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:4px;margin-top:8px}
+.ctl label{font-size:14px;color:var(--mut)}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);padding:6px 0 10px;margin-bottom:4px}
+.tabs button{min-height:48px;border-radius:12px;background:#1d1522;border:1px solid var(--line);font-size:13px;font-weight:500;padding:0 4px}
+.tabs button[aria-selected=true]{background:var(--c);color:#06121a;font-weight:700;border-color:transparent}
+.tab{display:none}.tab.on{display:block}
+.sty{display:flex;flex-wrap:wrap;gap:8px}
+.sty button{min-height:44px;padding:0 14px;border-radius:22px;background:#2a2030;font-size:15px}
+.sty button.sel{background:var(--c);color:#06121a;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.opts button{display:grid;justify-items:center;gap:6px;padding:10px 4px;border-radius:12px;background:#150f19;border:2px solid transparent;font-size:12px;line-height:1.2;color:var(--mut)}
+.opts button.sel{border-color:var(--c);color:var(--ink)}
+.opts i{display:block;width:100%;max-width:72px;height:22px;border-radius:11px;position:relative;box-shadow:inset 0 0 0 1px #ffffff22}
+.opts i b{position:absolute;top:4px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;box-shadow:0 0 6px #fff8}
+.add{width:100%;min-height:48px;border-radius:12px;background:#3a2b44;font-weight:500;margin-top:10px}
+</style>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-t="cor">Cor fixa</button><button role="tab" data-t="efeitos">Efeitos</button><button role="tab" data-t="pers">Personalizar</button><button role="tab" data-t="seq">Sequência</button><button role="tab" data-t="mus">Música</button><button role="tab" data-t="tim">Timer</button>
+</nav>
+
+<div class="tab" id="t-cor">
+<section class="card">
+  <h3>Cor fixa</h3>
+  <div class="sw" id="sw"></div>
+  <div class="pick"><input type="color" id="cp" value="#00e5ff"><span>Escolher qualquer cor</span></div>
+  <h4>Brilho</h4>
+  <div class="sl"><input type="range" id="briC" min="1" max="100" value="100" aria-label="Brilho"><output id="briCO">100</output></div>
+</section>
+</div>
+
+<div class="tab" id="t-efeitos">
+<section class="card">
+  <h3>Efeitos</h3>
+  <div class="slot" data-slot="efeitos"></div>
+  <div id="groups" style="margin-top:8px"></div>
+  <details class="grp">
+    <summary>Explorar por número (0–212)</summary>
+    <div class="exp"><button id="xDn" aria-label="Efeito anterior">◀</button><output id="xO">113</output><button id="xUp" aria-label="Próximo efeito">▶</button></div>
+    <p class="note">Os números 113–141 e 167–180 existem na controladora mas não aparecem nos apps (provavelmente os "ponto colorido sobre fundo"). Use ◀ ▶ e salve na sequência os que gostar.</p>
+  </details>
+</section>
+</div>
+
+<div class="tab" id="t-pers">
+<section class="card">
+  <h3>Personalizar</h3>
+  <h4>1. Efeito</h4>
+  <div class="sty" id="sty"></div>
+  <h4>2. Cores</h4>
+  <div class="opts" id="opts"></div>
+  <p class="note" id="optNote"></p>
+  <h4>3. Velocidade, brilho e direção</h4>
+  <div class="slot" data-slot="pers"></div>
+</section>
+</div>
+
+<div class="tab" id="t-seq">
+<section class="card">
+  <h3>Minha sequência</h3>
+  <p class="note" style="margin:0 0 10px">Monte seu show: escolha efeitos nas abas Efeitos ou Personalizar, toque em "+ Adicionar", ajuste quantos segundos cada um dura e a velocidade. A fita roda cada efeito liso, do jeito da controladora.</p>
+  <div class="seq" id="seq"></div>
+  <div class="play"><button class="pl" id="sPlay">▶ Tocar sequência</button><button class="ps" id="sStop">■ Parar</button></div>
+  <div class="sv2"><input type="text" id="sName" placeholder="Nome da sequência" maxlength="40"><button id="sSave">Salvar</button></div>
+  <div class="mine" id="mine"></div>
+  <p class="note">Deixe esta página aberta e a tela ligada enquanto a sequência toca.</p>
+</section>
+</div>
+<div class="tab" id="t-mus">
+<section class="card">
+  <h3>Microfone da fita</h3>
+  <p class="note" style="margin:0 0 10px">A controladora ouve o som do ambiente pelo microfone dela e anima a fita no ritmo.</p>
+  <h4>Estilo</h4>
+  <div class="sty" id="micSty"></div>
+  <h4>Sensibilidade</h4>
+  <div class="sl"><input type="range" id="micSens" min="0" max="100" value="80" aria-label="Sensibilidade"><output id="micSensO">80</output></div>
+  <div class="play"><button class="pl" id="micOn">▶ Ligar ritmo</button><button class="ps" id="micOff">■ Desligar microfone</button></div>
+</section>
+<section class="card">
+  <h3>Música pelo celular</h3>
+  <p class="note" style="margin:0 0 10px">O microfone deste aparelho escuta a música e manda a cor e a intensidade para a fita em tempo real. Precisa que a página esteja aberta direto no Chrome (o app do Claude bloqueia o microfone).</p>
+  <div class="meter"><i id="phLvl"></i></div>
+  <h4>Sensibilidade</h4>
+  <div class="sl"><input type="range" id="phSens" min="1" max="100" value="60" aria-label="Sensibilidade do celular"><output id="phSensO">60</output></div>
+  <h4>Cores</h4>
+  <div class="sty" id="phPal"></div>
+  <div class="play"><button class="pl" id="phOn">▶ Ouvir música</button><button class="ps" id="phOff">■ Parar</button></div>
+</section>
+</div>
+
+<div class="tab" id="t-tim">
+<section class="card">
+  <h3>Timer</h3>
+  <p class="note" style="margin:0 0 10px">A fita guarda os horários e liga ou desliga sozinha, mesmo com a página fechada. O relógio dela é acertado ao conectar.</p>
+  <div class="tm" data-k="on"><h4>Ligar às</h4>
+    <div class="trow"><input type="time" value="18:00" aria-label="Horário para ligar"><label><input type="checkbox" class="en" checked> Ativo</label></div>
+    <div class="days"></div>
+    <button class="add tsave">Salvar horário de ligar</button></div>
+  <div class="tm" data-k="off"><h4>Desligar às</h4>
+    <div class="trow"><input type="time" value="23:30" aria-label="Horário para desligar"><label><input type="checkbox" class="en" checked> Ativo</label></div>
+    <div class="days"></div>
+    <button class="add tsave">Salvar horário de desligar</button></div>
+  <p class="note">Sem nenhum dia marcado, o timer vale só uma vez.</p>
+  <h4>Desligar daqui a…</h4>
+  <div class="sty" id="quick"></div>
+</section>
+</div>
+
+<div id="park" hidden><div id="ctlBox">
+  <div class="now"><b id="nowName">Nenhum efeito escolhido</b><label><input type="checkbox" id="rev"> Inverter</label></div>
+  <div class="ctl">
+    <label for="spd">Velocidade</label>
+    <div class="sl"><input type="range" id="spd" min="0" max="100" value="60"><output id="spdO">60</output></div>
+    <label for="bri">Brilho</label>
+    <div class="sl"><input type="range" id="bri" min="1" max="100" value="100"><output id="briO">100</output></div>
+  </div>
+  <button class="add" id="addSeq">+ Adicionar à minha sequência</button>
+</div></div>
+
+
+<style>
+.meter{height:20px;border-radius:10px;background:#0a070c;border:1px solid var(--line);overflow:hidden;margin:4px 0}
+.meter i{display:block;height:100%;width:0;background:var(--c);transition:width .08s}
+.trow{display:flex;align-items:center;gap:12px}
+.trow input[type=time]{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:#150f19;padding:0 12px;font-size:22px;color:var(--ink)}
+.trow label{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:15px}
+.trow label input{width:22px;height:22px;accent-color:var(--c)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.days button{min-height:44px;border-radius:10px;background:#2a2030;font-size:13px}
+.days button.sel{background:var(--c);color:#06121a;font-weight:700}
+.tm{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:4px}
+.ord{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ord button{min-height:44px;padding:0 16px;border-radius:10px;background:#2a2030;font-size:14px}
+</style>
+<style>
+.seq{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:1fr auto;gap:6px 8px;background:#150f19;border:1px solid var(--line);border-radius:12px;padding:10px}
+.step b{font-weight:500;overflow-wrap:anywhere}
+.step.cur{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.step .acts{display:flex;gap:4px}
+.step .acts button{min-width:40px;min-height:40px;border-radius:10px;background:#2a2030}
+.step .p{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);align-items:center}
+.step .p input{width:70px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:#0f0a12;padding:0 8px;font-size:16px}
+.play{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.play button{min-height:56px;border-radius:14px;font-weight:700;font-size:17px}
+.pl{background:var(--c);color:#06121a}.ps{background:#3d2b2f;color:#f7c9d0}
+.sv2{display:flex;gap:8px;margin-top:12px}
+.sv2 input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#150f19;padding:0 12px;font-size:16px}
+.sv2 button{min-height:48px;padding:0 16px;border-radius:12px;background:#2a2030;font-weight:500}
+.mine{display:grid;gap:8px;margin-top:10px}
+.mine div{display:flex;align-items:center;gap:8px;background:#150f19;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px}
+.mine b{flex:1;font-weight:500;overflow-wrap:anywhere}
+.mine button{min-height:44px;padding:0 12px;border-radius:10px;background:#2a2030;font-size:14px}
+</style>
+
+
+<style>
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sw button{aspect-ratio:1;border-radius:12px;min-height:44px;border:2px solid transparent}
+.pick{display:flex;align-items:center;gap:12px;margin-top:14px}
+.pick input[type=color]{width:56px;height:48px;border:0;border-radius:10px;background:none;padding:0}
+.pick span{font-size:14px;color:var(--mut)}
+</style>
+
+
+<style>
+.adj summary{list-style:none;cursor:pointer;font-weight:700;font-size:20px;display:flex;justify-content:space-between}
+.adj summary::after{content:"▾";color:var(--mut)}
+.cnt{display:flex;gap:8px;margin-top:8px}
+.cnt input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#150f19;padding:0 12px;font-size:18px}
+.cnt button{min-height:48px;padding:0 16px;border-radius:12px;background:#2a2030;font-weight:500}
+</style>
+<details class="card adj">
+  <summary>Ajustes</summary>
+  <h4>Quantidade de pixels da fita</h4>
+  <div class="cnt"><input type="number" id="pix" min="10" max="1000" value="150" inputmode="numeric"><button id="pixB">Gravar</button></div>
+  <p class="note">A sua tem 150. Isso fica gravado na controladora.</p>
+  <h4>Ordem das cores da fita</h4>
+  <div class="ord" id="ordB"></div>
+  <p class="note">A sua fita é <b>GRB</b>. Só mude se as cores saírem trocadas (vermelho aparecendo verde, por exemplo). Fica gravado na controladora.</p>
+</details>
+
+<p class="note">Comandos baseados no protocolo MELK-OA10 documentado no projeto aberto cheap-leds (github.com/nukemberg/cheap-leds).</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let ch=null,busy=Promise.resolve();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const showMsg=t=>{$('msg').textContent=t;$('msg').classList.toggle('show',!!t)};
+const setStatus=(on,t)=>{$('st').classList.toggle('on',on);$('stTxt').textContent=t};
+const thr=(fn,ms)=>{let t=0,last=null;return(...a)=>{last=a;if(t)return;t=setTimeout(()=>{t=0;fn(...last)},ms)}};
+const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* Protocolo MELK (frame 7E len cmd p0..p4 EF) */
+const frame=(cmd,p=[],len=7)=>{const f=[0x7E,len,cmd,0xFF,0xFF,0xFF,0xFF,0x00,0xEF];p.slice(0,5).forEach((v,i)=>f[3+i]=v);return f};
+const P={
+  power:on=>frame(0x04,on?[0xFF,0x00,0x01,0x02,0x01]:[0x00,0x00,0x00,0x02,0x01]),
+  rgb:(r,g,b)=>frame(0x05,[0x03,r,g,b,0x10]),
+  bri:v=>frame(0x01,[v,0x01,0xFF,0x02,0x01],4),
+  speed:v=>frame(0x02,[v]),
+  effect:id=>frame(0x03,[id,0x06]),
+  count:n=>frame(0x21,[n&255,n>>8,0x00]),
+  rgbMusic:(r,g,b)=>frame(0x05,[0x03,r,g,b,0x20]),
+  timer:(h,m,kind,mask)=>frame(0x82,[h,m,0x00,kind,mask]),
+  clock:(d=new Date())=>[0x7E,0x06,0x83,d.getHours(),d.getMinutes(),d.getSeconds(),d.getDay(),0x00,0xEF],
+};
+function send(bytes){
+  if(!ch){showMsg('Conecte primeiro à fita.');return Promise.resolve()}
+  const data=new Uint8Array(bytes);
+  busy=busy.then(()=>ch.writeValueWithoutResponse?ch.writeValueWithoutResponse(data):ch.writeValue(data)).then(()=>sleep(30)).catch(e=>showMsg('Falha ao enviar: '+e.message));
+  return busy;
+}
+
+async function connect(){
+  showMsg('');
+  if(!navigator.bluetooth){showMsg('Este navegador não liberou o Bluetooth. Abra esta página direto no Chrome do Android.');return}
+  try{
+    setStatus(false,'Procurando…');
+    const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'MELK'},{namePrefix:'ELK'},{services:[0xfff0]}],optionalServices:[0xfff0]});
+    dev.addEventListener('gattserverdisconnected',()=>{ch=null;setStatus(false,'Desconectado');$('bCon').textContent='Reconectar';stopSeq()});
+    let srv=null,err=null;
+    for(let i=1;i<=4&&!srv;i++){
+      setStatus(false,'Conectando… tentativa '+i+' de 4');
+      try{srv=await dev.gatt.connect()}catch(e){err=e;try{dev.gatt.disconnect()}catch(_){};await sleep(1200)}
+    }
+    if(!srv)throw err;
+    const s=await srv.getPrimaryService(0xfff0);
+    ch=await s.getCharacteristic(0xfff3);
+    try{const n=await s.getCharacteristic(0xfff4);await n.startNotifications()}catch(_){}
+    await send(P.clock());
+    setStatus(true,'Conectado: '+(dev.name||'fita').trim());
+    $('bCon').textContent='Conectado ✓';
+  }catch(e){
+    setStatus(false,'Desconectado');
+    showMsg(e.name==='NotFoundError'?'Nenhum aparelho escolhido. Feche o Lotus Lamp X (ele prende a fita) e tente de novo.':
+      e.name==='SecurityError'?'O Bluetooth foi bloqueado aqui. Abra esta página direto no Chrome do Android.':
+      /Connection/i.test(e.message)?'A fita não aceitou a conexão. Feche o Lotus Lamp X por completo, desligue e ligue o Bluetooth e tente de novo.':'Erro: '+e.message);
+  }
+}
+$('bCon').onclick=connect;
+$('bOn').onclick=()=>send(P.power(true));
+$('bOff').onclick=()=>{stopSeq();send(P.power(false));$('beam').classList.remove('live')};
+
+/* Catálogo de efeitos */
+const COR=['Vermelho','Verde','Azul','Amarelo','Ciano','Roxo','Branco'];
+const C6=['Vermelho','Verde','Azul','Amarelo','Ciano','Roxo'];
+const pairs=(start,names)=>names.map((n,i)=>[start+2*i,n]);
+const PG=[
+ ['Transição',pairs(3,['7 cores','RGB','Amarelo-Ciano-Roxo',...['Vermelho','Verde','Azul','Ciano','Amarelo','Roxo','Branco'].map(c=>'6 cores → '+c)])],
+ ['Cauda',pairs(23,['7 cores',...COR])],
+ ['Água',pairs(39,['7 cores','RGB','Amarelo-Ciano-Roxo','Vermelho-Verde','Verde-Azul','Amarelo-Azul','Amarelo-Ciano','Ciano-Roxo','Branco'])],
+ ['Fecha / abre',pairs(57,['7 cores','RGB','Amarelo-Ciano-Roxo',...COR])],
+ ['Corrida',pairs(77,['7 cores','RGB','Amarelo-Ciano-Roxo'])],
+ ['Onda',pairs(83,['7 cores','RGB','Amarelo-Ciano-Roxo'])],
+ ['Correndo',pairs(89,[...COR,'7 cores','RGB','Amarelo-Ciano-Roxo','Azul-Roxo-Ciano-Amarelo','Azul-Verde-Ciano-Amarelo'])],
+ ['Fluxo',[...pairs(143,C6.map(c=>'Branco-'+c+'-Branco')),...pairs(155,C6.map(c=>c+'-Branco-'+c))]],
+ ['Varredura',[...pairs(181,['7 cores','RGB','Amarelo-Ciano-Roxo']),...pairs(187,['7 cores fecha/abre','RGB fecha/abre','Amarelo-Ciano-Roxo fecha/abre'])]],
+ ['Ocultos (não aparecem nos apps)',[...pairs(113,Array.from({length:15},(_,i)=>'Oculto '+(113+2*i))),...pairs(167,Array.from({length:7},(_,i)=>'Oculto '+(167+2*i)))]],
+];
+const PAIRED=new Set([1,...PG.flatMap(([,l])=>l.map(([i])=>i))]);
+const GROUPS=[
+ ['Básicos',[[0,'Automático'],[1,'Mágico'],[212,'7 cores energia'],[193,'7 cores pulando'],[194,'RGB pulando'],[195,'Amarelo-Ciano-Roxo pulando'],
+   [196,'7 cores piscando'],[197,'RGB piscando'],[198,'Amarelo-Ciano-Roxo piscando'],[199,'7 cores gradual'],[200,'Vermelho-Amarelo gradual'],
+   [201,'Vermelho-Roxo gradual'],[202,'Verde-Ciano gradual'],[203,'Verde-Amarelo gradual'],[204,'Azul-Roxo gradual']]],
+ ['Letreiro',COR.map((c,i)=>[205+i,c])],
+ ...PG];
+const NAME={};GROUPS.forEach(([g,l])=>l.forEach(([id,n])=>NAME[id]=g.replace(/ \(.*/,'')+' · '+n));
+const nameOf=(id,rev)=>(NAME[id]||NAME[id-1]&&(NAME[id-1]+' (inv.)')||('Efeito '+id))+(rev?' (invertido)':'');
+
+$('groups').innerHTML=GROUPS.map(([g,l],gi)=>`<details class="grp"${gi===0?' open':''}><summary>${g} <span style="color:var(--mut);font-weight:400;font-size:13px;margin-left:auto;margin-right:8px">${l.length}</span></summary>
+<div class="fx">${l.map(([id,n])=>`<button data-id="${id}">${n}<small>#${id}</small></button>`).join('')}</div></details>`).join('');
+
+let cur={id:null,rev:false};
+/* Estilo + cores */
+const HX={R:'#ff2a2a',G:'#22e05a',B:'#2a5bff',Y:'#ffd21f',C:'#1fe0ff',P:'#a63bff',W:'#ffffff'};
+const NM={R:'Vermelho',G:'Verde',B:'Azul',Y:'Amarelo',C:'Ciano',P:'Roxo',W:'Branco'};
+const RAINBOW='linear-gradient(90deg,#ff2a2a,#ffd21f,#22e05a,#1fe0ff,#2a5bff,#a63bff)';
+const bgOf=c=>c==='7'?RAINBOW:c.length===1?HX[c]:`linear-gradient(90deg,${c.split('').map(k=>HX[k]).join(',')})`;
+const lbl=c=>c==='7'?'7 cores':c.length===1?NM[c]:c.split('').map(k=>NM[k]).join('-');
+const o=(id,c,extra)=>Object.assign({id,c},extra||{});
+const seqO=(start,codes)=>codes.map((c,i)=>o(start+2*i,c));
+const STYLES=[
+ {n:'Correndo',d:'Faixas de cor correm pela fita',o:seqO(89,['R','G','B','Y','C','P','W','7','RGB','YCP','BPCY','BGCY'])},
+ {n:'Ponto sobre fundo',d:'Um ponto corre por cima de um fundo colorido',o:[
+   o(127,'R',{dot:'W'}),o(169,'R',{dot:'G'}),o(171,'B',{dot:'R'}),o(173,'Y',{dot:'C'}),o(175,'P',{dot:'Y'}),o(177,'Y',{dot:'W'}),o(179,'W',{dot:'Y'}),
+   ...seqO(129,['R','G','B','Y','C','P','W']).map(x=>Object.assign(x,{dot:'7'})),
+   ...[113,115,117,119,121,123,125,167].map(id=>o(id,'?',{unk:1}))]},
+ {n:'Cauda',d:'Cometa com rastro',o:seqO(23,['7','R','G','B','Y','C','P','W'])},
+ {n:'Letreiro',d:'Luzes de letreiro andando',o:['R','G','B','Y','C','P','W'].map((c,i)=>o(205+i,c))},
+ {n:'Água',d:'Ondas que escorrem',o:seqO(39,['7','RGB','YCP','RG','GB','YB','YC','CP','W'])},
+ {n:'Fecha / abre',d:'Cortina que abre e fecha',o:seqO(57,['7','RGB','YCP','R','G','B','Y','C','P','W'])},
+ {n:'Fluxo',d:'Cor no meio de branco, ou o contrário',o:[...seqO(143,['WRW','WGW','WBW','WYW','WCW','WPW']),...seqO(155,['RWR','GWG','BWB','YWY','CWC','PWP'])]},
+ {n:'Transição',d:'Troca suave entre cores',o:[...seqO(3,['7','RGB','YCP']),...seqO(9,['R','G','B','C','Y','P','W']).map(x=>Object.assign(x,{six:1}))]},
+ {n:'Corrida',d:'Blocos disputando corrida',o:seqO(77,['7','RGB','YCP'])},
+ {n:'Onda',d:'Onda de cores',o:seqO(83,['7','RGB','YCP'])},
+ {n:'Varredura',d:'Enche e esvazia',o:[...seqO(181,['7','RGB','YCP']),...seqO(187,['7','RGB','YCP']).map(x=>Object.assign(x,{co:1}))]},
+ {n:'Gradual',d:'Fita inteira mudando de cor devagar',o:[o(199,'7'),o(200,'RY'),o(201,'RP'),o(202,'GC'),o(203,'GY'),o(204,'BP')]},
+ {n:'Pulando',d:'Troca de cor de uma vez',o:[o(193,'7'),o(194,'RGB'),o(195,'YCP')]},
+ {n:'Piscando',d:'Estrobo',o:[o(196,'7'),o(197,'RGB'),o(198,'YCP')]},
+];
+let styI=store.get('melkSty',0);
+const optLabel=x=>x.unk?('Desconhecido #'+x.id):x.dot?(x.dot==='7'?'7 cores em '+NM[x.c]:NM[x.dot]+' em '+NM[x.c]):x.six?('6 cores → '+NM[x.c]):(lbl(x.c)+(x.co?' (abre/fecha)':''));
+STYLES.forEach(st=>st.o.forEach(x=>{if(!x.unk)NAME[x.id]=st.n+' · '+optLabel(x)}));
+function drawSty(){
+  $('sty').innerHTML=STYLES.map((st,i)=>`<button data-i="${i}" class="${i===styI?'sel':''}">${st.n}</button>`).join('');
+  const st=STYLES[styI];
+  $('opts').innerHTML=st.o.map(x=>`<button data-id="${x.id}"><i style="background:${x.unk?'repeating-linear-gradient(45deg,#3a2b44 0 6px,#2a2030 6px 12px)':bgOf(x.c)}">${x.dot?`<b style="background:${x.dot==='7'?RAINBOW:HX[x.dot]}"></b>`:''}</i><span></span></button>`).join('');
+  $('opts').querySelectorAll('span').forEach((el,i)=>el.textContent=optLabel(st.o[i]));
+  $('optNote').textContent=st.d+(styI===1?'. Os "desconhecidos" ainda não têm nome: teste e me conte o que fazem.':'');
+  markSel();
+}
+function markSel(){document.querySelectorAll('.opts button,.fx button').forEach(b=>b.classList.toggle('sel',+b.dataset.id===cur.id))}
+$('sty').onclick=e=>{const b=e.target.closest('button');if(!b)return;styI=+b.dataset.i;store.set('melkSty',styI);drawSty()};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.id)};
+const realId=(id,rev)=>id+(PAIRED.has(id)&&rev?1:0);
+async function playEffect(id,rev,spd,bri){
+  $('beam').classList.add('live');
+  await send(P.effect(realId(id,rev)));
+  if(spd!=null)await send(P.speed(spd));
+  if(bri!=null)await send(P.bri(bri));
+}
+function pick(id){
+  stopSeq();cur={id,rev:$('rev').checked};
+  markSel();
+  $('nowName').textContent=nameOf(id,cur.rev&&PAIRED.has(id));
+  playEffect(id,cur.rev,+$('spd').value);
+}
+$('groups').onclick=e=>{const b=e.target.closest('.fx button');if(b)pick(+b.dataset.id)};
+$('rev').onchange=()=>{if(cur.id!=null)pick(cur.id)};
+const sendSpd=thr(v=>send(P.speed(v)),120),sendBri=thr(v=>send(P.bri(v)),120);
+$('spd').oninput=e=>{$('spdO').textContent=e.target.value;sendSpd(+e.target.value)};
+const syncBri=v=>{['bri','briC'].forEach(k=>$(k).value=v);$('briO').textContent=v;$('briCO').textContent=v;sendBri(+v)};
+$('bri').oninput=e=>syncBri(e.target.value);$('briC').oninput=e=>syncBri(e.target.value);
+let xv=113;
+const xGo=d=>{xv=Math.max(0,Math.min(212,xv+d));$('xO').textContent=xv;pick(xv)};
+$('xUp').onclick=()=>xGo(1);$('xDn').onclick=()=>xGo(-1);
+
+/* Sequência */
+let seq=store.get('melkSeq',[]),saved=store.get('melkSaved',[]),seqT=null,seqI=-1,seqOn=false;
+function drawSeq(){
+  $('seq').innerHTML=seq.length?seq.map((s,i)=>`<div class="step${i===seqI&&seqOn?' cur':''}" data-i="${i}"><b></b>
+  <span class="acts"><button data-a="up" aria-label="Subir">↑</button><button data-a="del" aria-label="Remover">✕</button></span>
+  <span class="p"><label>Duração <input type="number" data-f="secs" min="2" max="600" value="${s.secs}"> s</label><label>Veloc. <input type="number" data-f="spd" min="0" max="100" value="${s.spd}"></label></span></div>`).join('')
+  :'<p class="note" style="margin:0">Vazia. Escolha um efeito e toque em "+ Adicionar à minha sequência".</p>';
+  $('seq').querySelectorAll('.step b').forEach((el,i)=>el.textContent=(i+1)+'. '+nameOf(seq[i].id,seq[i].rev&&PAIRED.has(seq[i].id)));
+  store.set('melkSeq',seq);
+}
+$('addSeq').onclick=()=>{if(cur.id==null){showMsg('Escolha um efeito primeiro.');return}
+  seq.push({id:cur.id,rev:$('rev').checked,secs:15,spd:+$('spd').value});drawSeq();showMsg('Adicionado: '+nameOf(cur.id,$('rev').checked&&PAIRED.has(cur.id)))};
+$('seq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.step').dataset.i;
+  if(b.dataset.a==='del')seq.splice(i,1);else if(b.dataset.a==='up'&&i>0)[seq[i-1],seq[i]]=[seq[i],seq[i-1]];drawSeq()};
+$('seq').onchange=e=>{const f=e.target.dataset.f;if(!f)return;const i=+e.target.closest('.step').dataset.i;
+  seq[i][f]=Math.max(+e.target.min,Math.min(+e.target.max,+e.target.value||0));store.set('melkSeq',seq)};
+async function stepSeq(){
+  if(!seqOn||!seq.length)return;
+  seqI=(seqI+1)%seq.length;const s=seq[seqI];drawSeq();
+  await playEffect(s.id,s.rev,s.spd,+$('bri').value);
+  seqT=setTimeout(stepSeq,s.secs*1000);
+}
+function stopSeq(){if(typeof phStop==='function')phStop(true);seqOn=false;clearTimeout(seqT);seqI=-1;if($('seq'))drawSeq()}
+$('sPlay').onclick=()=>{if(!ch){showMsg('Conecte primeiro à fita.');return}if(!seq.length){showMsg('A sequência está vazia.');return}
+  stopSeq();seqOn=true;stepSeq()};
+$('sStop').onclick=stopSeq;
+function drawMine(){
+  $('mine').innerHTML=saved.length?saved.map((s,i)=>`<div><b></b><button data-a="load" data-i="${i}">Abrir</button><button data-a="play" data-i="${i}">▶</button><button data-a="del" data-i="${i}" aria-label="Apagar">✕</button></div>`).join(''):'<p class="note" style="margin:0">Nenhuma sequência salva.</p>';
+  $('mine').querySelectorAll('b').forEach((el,i)=>el.textContent=saved[i].name+' · '+saved[i].steps.length+' efeitos');
+}
+$('sSave').onclick=()=>{if(!seq.length){showMsg('A sequência está vazia.');return}
+  const name=$('sName').value.trim()||('Sequência '+(saved.length+1));saved.push({name,steps:JSON.parse(JSON.stringify(seq))});
+  store.set('melkSaved',saved);$('sName').value='';drawMine();showMsg('Salva: '+name)};
+$('mine').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+  if(b.dataset.a==='del'){saved.splice(i,1);store.set('melkSaved',saved);drawMine();return}
+  stopSeq();seq=JSON.parse(JSON.stringify(saved[i].steps));drawSeq();if(b.dataset.a==='play')$('sPlay').click()};
+
+/* Cor fixa */
+const SW=[[255,0,0],[255,90,0],[255,200,0],[0,255,0],[0,255,160],[0,229,255],[0,60,255],[140,0,255],[255,0,200],[255,255,255]];
+$('sw').innerHTML=SW.map((c,i)=>`<button data-i="${i}" aria-label="Cor ${i+1}" style="background:rgb(${c.join(',')})"></button>`).join('');
+const setColor=rgb=>{stopSeq();$('beam').classList.remove('live');document.documentElement.style.setProperty('--c',`rgb(${rgb.join(',')})`);send(P.rgb(...rgb))};
+$('sw').onclick=e=>{const b=e.target.closest('button');if(b)setColor(SW[+b.dataset.i])};
+const setColorT=thr(setColor,80);
+$('cp').oninput=e=>{const v=e.target.value;setColorT([1,3,5].map(i=>parseInt(v.slice(i,i+2),16)))};
+
+/* Música: microfone da fita */
+const MIC=['Energia 1','Ritmo 1','Espectro 1','Rolagem 1','Energia 2','Ritmo 2','Espectro 2','Rolagem 2'];
+let micI=store.get('melkMic',0);
+const drawMic=()=>{$('micSty').innerHTML=MIC.map((n,i)=>`<button data-i="${i}" class="${i===micI?'sel':''}">${n}</button>`).join('')};
+$('micSty').onclick=async e=>{const b=e.target.closest('button');if(!b)return;micI=+b.dataset.i;store.set('melkMic',micI);drawMic();await micStart()};
+async function micStart(){stopSeq();phStop();$('beam').classList.add('live');await send(frame(0x07,[0x01]));await send(frame(0x06,[+$('micSens').value]));await send(frame(0x03,[0x80+micI,0x04]))}
+$('micOn').onclick=micStart;
+$('micOff').onclick=()=>send(frame(0x07,[0x00]));
+const sendMicSens=thr(v=>send(frame(0x06,[v])),150);
+$('micSens').oninput=e=>{$('micSensO').textContent=e.target.value;sendMicSens(+e.target.value)};
+drawMic();
+
+/* Música pelo celular */
+const PAL=[['Arco-íris',null],['Fogo',[0,50]],['Oceano',[170,240]],['Neon',[280,330]],['Floresta',[90,160]]];
+let palI=store.get('melkPal',0),ph=null;
+const drawPal=()=>{$('phPal').innerHTML=PAL.map(([n],i)=>`<button data-i="${i}" class="${i===palI?'sel':''}">${n}</button>`).join('')};
+$('phPal').onclick=e=>{const b=e.target.closest('button');if(!b)return;palI=+b.dataset.i;store.set('melkPal',palI);drawPal()};
+drawPal();
+$('phSens').oninput=e=>$('phSensO').textContent=e.target.value;
+const hsv=(h,s,v)=>{const f=n=>{const k=(n+h/60)%6;return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1))))};return[f(5),f(3),f(1)]};
+async function phStart(){
+  if(!ch){showMsg('Conecte primeiro à fita.');return}
+  if(!navigator.mediaDevices?.getUserMedia){showMsg('Microfone indisponível aqui. Abra a página direto no Chrome.');return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){showMsg('Sem acesso ao microfone: '+e.message+'. Abra a página direto no Chrome e permita o microfone.');return}
+  stopSeq();phStop(true);
+  const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0.5;
+  ac.createMediaStreamSource(stream).connect(an);
+  const buf=new Uint8Array(an.frequencyBinCount);let avg=0.05,hueT=0;
+  await send(frame(0x07,[0x00]));await send(frame(0x03,[0x80,0x04]));
+  $('beam').classList.add('live');
+  const tick=()=>{an.getByteFrequencyData(buf);let sum=0,wsum=0;for(let i=2;i<buf.length;i++){sum+=buf[i];wsum+=buf[i]*i}
+    const lvl=sum/(buf.length*255);const cen=sum?wsum/sum:0;avg=avg*0.95+lvl*0.05;
+    const gain=+$('phSens').value/40;let v=Math.min(1,Math.max(0,(lvl-avg*0.6)*gain*6));
+    $('phLvl').style.width=Math.round(v*100)+'%';
+    const pal=PAL[palI][1];hueT=(hueT+1)%360;
+    let hue=pal?pal[0]+(pal[1]-pal[0])*Math.min(1,cen/120):(hueT*2+cen*3)%360;
+    const rgb=hsv(hue,1,v);document.documentElement.style.setProperty('--c',`rgb(${hsv(hue,1,1).join(',')})`);
+    if(ch&&!ph.busy){ph.busy=true;send(P.rgbMusic(...rgb)).finally(()=>ph.busy=false)}};
+  ph={ac,stream,t:setInterval(tick,70),busy:false};
+}
+function phStop(silent){if(!ph)return;clearInterval(ph.t);ph.stream.getTracks().forEach(t=>t.stop());ph.ac.close();ph=null;$('phLvl').style.width='0';if(!silent)$('beam').classList.remove('live')}
+$('phOn').onclick=phStart;$('phOff').onclick=()=>phStop();
+
+/* Timer */
+const DN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+document.querySelectorAll('.tm').forEach(tm=>{
+  const k=tm.dataset.k,saved=store.get('melkTm_'+k,null);
+  const days=tm.querySelector('.days');days.innerHTML=DN.map((d,i)=>`<button data-b="${i}">${d}</button>`).join('');
+  if(saved){tm.querySelector('input[type=time]').value=saved.t;tm.querySelector('.en').checked=saved.en;saved.d.forEach(i=>days.children[i].classList.add('sel'))}
+  days.onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('sel')};
+  tm.querySelector('.tsave').onclick=async()=>{
+    const [hh,mm]=tm.querySelector('input[type=time]').value.split(':').map(Number);const en=tm.querySelector('.en').checked;
+    const d=[...days.children].map((b,i)=>b.classList.contains('sel')?i:-1).filter(i=>i>=0);
+    const mask=d.reduce((m,i)=>m|(1<<i),0)|(en?0x80:0);
+    await send(P.clock());await send(P.timer(hh,mm,k==='on'?0x00:0x01,mask));
+    store.set('melkTm_'+k,{t:tm.querySelector('input[type=time]').value,en,d});
+    showMsg((k==='on'?'Ligar':'Desligar')+' às '+tm.querySelector('input[type=time]').value+(en?(d.length?' ('+d.map(i=>DN[i]).join(', ')+')':' (uma vez)'):' — desativado'));
+  };
+});
+const QK=[15,30,60,120];
+$('quick').innerHTML=QK.map(m=>`<button data-m="${m}">${m<60?m+' min':(m/60)+' h'}</button>`).join('');
+$('quick').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const t=new Date(Date.now()+(+b.dataset.m)*60000);
+  await send(P.clock());await send(P.timer(t.getHours(),t.getMinutes(),0x01,0x80));
+  showMsg('A fita vai desligar às '+t.toTimeString().slice(0,5))};
+
+/* Ajustes */
+const ORD=[['RGB',[1,2,3]],['RBG',[1,3,2]],['GRB',[2,1,3]],['GBR',[2,3,1]],['BRG',[3,1,2]],['BGR',[3,2,1]]];
+$('ordB').innerHTML=ORD.map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('');
+$('ordB').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const [n,o]=ORD[+b.dataset.i];await send(frame(0x81,o));await send(P.rgb(255,0,0));showMsg('Ordem '+n+' gravada. A fita deve estar VERMELHA; se não estiver, tente outra.')};
+$('pixB').onclick=()=>{const n=Math.max(10,Math.min(1000,Math.round(+$('pix').value||150)));$('pix').value=n;send(P.count(n));showMsg('Quantidade gravada: '+n+' pixels')};
+
+drawSty();drawSeq();drawMine();
+/* Abas */
+function showTab(t){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  const slot=document.querySelector(`.slot[data-slot="${t}"]`);if(slot)slot.appendChild($('ctlBox'));
+  store.set('melkTab',t);
+}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)};
+showTab(store.get('melkTab','pers'));
+if(!navigator.bluetooth)showMsg('Bluetooth indisponível nesta janela. Se não conectar, abra a página direto no Chrome do Android.');
+}
+</script>
+</body>
+</html>
