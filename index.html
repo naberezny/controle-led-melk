@@ -77,7 +77,7 @@ h4{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px;letter-spac
       <p>Toque em <strong>Conectar</strong> e escolha <strong>MELK-OA10</strong> na lista que o Chrome mostrar. Pronto: a fita fica sob seu controle.</p>
     </div>
     <div class="slide">
-      <div class="art"><svg viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke="#2fb4ff" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #2fb4ff)"><rect x="20" y="40" width="70" height="56" rx="12"/><rect x="115" y="40" width="70" height="56" rx="12"/><rect x="210" y="40" width="70" height="56" rx="12"/><rect x="20" y="112" width="70" height="56" rx="12"/><rect x="115" y="112" width="70" height="56" rx="12"/><rect x="210" y="112" width="70" height="56" rx="12"/></g><g fill="#cdeaff" font-family="Inter Tight,sans-serif" font-size="13" text-anchor="middle"><text x="55" y="73">Cor</text><text x="150" y="73">Efeitos</text><text x="245" y="73">Criar</text><text x="55" y="145">Show</text><text x="150" y="145">Música</text><text x="245" y="145">Timer</text></g></svg></div>
+      <div class="art"><svg viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke="#2fb4ff" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #2fb4ff)"><rect x="20" y="40" width="70" height="56" rx="12"/><rect x="115" y="40" width="70" height="56" rx="12"/><rect x="210" y="40" width="70" height="56" rx="12"/><rect x="20" y="112" width="70" height="56" rx="12"/><rect x="115" y="112" width="70" height="56" rx="12"/><rect x="210" y="112" width="70" height="56" rx="12"/></g><g fill="#cdeaff" font-family="Inter Tight,sans-serif" font-size="13" text-anchor="middle"><text x="55" y="73">Sólida</text><text x="150" y="73">Efeitos</text><text x="245" y="73">Criar</text><text x="55" y="145">Show</text><text x="150" y="145">Música</text><text x="245" y="145">Timer</text></g></svg></div>
       <h2>Explore pelas abas</h2>
       <ul>
         <li><b>✦</b><span><strong>Criar:</strong> escolha o estilo da animação e as cores.</span></li>
@@ -236,7 +236,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 /* sequência */
 .seq{display:grid;gap:10px}
 .step{display:grid;grid-template-columns:1fr auto;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px}
-.step b{font-weight:600;overflow-wrap:anywhere}
+.step b{font-weight:600;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px}
+.swc{flex:none;width:18px;height:18px;border-radius:6px;box-shadow:0 0 8px currentColor,inset 0 0 0 1px #fff3}
+.step .p input:disabled{opacity:.4}
 .step.cur{border-color:var(--neon);box-shadow:0 0 0 1px var(--neon),0 0 18px var(--glow)}
 .step .acts{display:flex;gap:6px}
 .step .acts button{min-width:40px;min-height:40px;border-radius:12px}
@@ -265,11 +267,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
   <div class="tab" id="t-cor">
     <section class="card">
-      <h3>Cor fixa</h3>
+      <h3>Cor sólida</h3>
+      <p class="lead">A fita inteira numa cor, sem animação. Também pode entrar no seu Show.</p>
       <div class="sw" id="sw"></div>
       <label class="pick"><input type="color" id="cp" value="#2fb4ff"><span>Escolher qualquer cor</span></label>
       <h4>BRILHO</h4>
       <div class="sl"><input type="range" id="briC" min="1" max="100" value="100" aria-label="Brilho"><output id="briCO">100</output></div>
+      <button class="add" id="addCol"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar cor ao Show</button>
     </section>
   </div>
 
@@ -360,7 +364,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Seções">
-    <button role="tab" data-t="cor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Cor</button>
+    <button role="tab" data-t="cor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Sólida</button>
     <button role="tab" data-t="efeitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Efeitos</button>
     <button role="tab" data-t="pers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Criar</button>
     <button role="tab" data-t="seq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 15l4 3-4 3z" fill="currentColor"/></svg>Show</button>
@@ -511,7 +515,8 @@ const nameOf=(id,rev)=>(NAME[id]||NAME[id-1]&&(NAME[id-1]+' (inv.)')||('Efeito '
 $('groups').innerHTML=GROUPS.map(([g,l],gi)=>`<details class="grp"${gi===0?' open':''}><summary>${g} <span style="color:var(--mut);font-weight:400;font-size:13px;margin-left:auto;margin-right:8px">${l.length}</span></summary>
 <div class="fx">${l.map(([id,n])=>`<button data-id="${id}">${n}<small>#${id}</small></button>`).join('')}</div></details>`).join('');
 
-let cur={id:null,rev:false};
+let cur={id:null,rev:false},curKind='fx',lastCol=[47,180,255];
+const hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
 /* Estilo + cores */
 const HX={R:'#ff2a2a',G:'#22e05a',B:'#2a5bff',Y:'#ffd21f',C:'#1fe0ff',P:'#a63bff',W:'#ffffff'};
 const NM={R:'Vermelho',G:'Verde',B:'Azul',Y:'Amarelo',C:'Ciano',P:'Roxo',W:'Branco'};
@@ -561,7 +566,7 @@ async function playEffect(id,rev,spd,bri){
   if(bri!=null)await send(P.bri(bri));
 }
 function pick(id){
-  stopSeq();cur={id,rev:$('rev').checked};
+  stopSeq();cur={id,rev:$('rev').checked};curKind='fx';
   markSel();
   $('nowName').textContent=nameOf(id,cur.rev&&PAIRED.has(id));
   playEffect(id,cur.rev,+$('spd').value);
@@ -577,16 +582,19 @@ const xGo=d=>{xv=Math.max(0,Math.min(212,xv+d));$('xO').textContent=xv;pick(xv)}
 $('xUp').onclick=()=>xGo(1);$('xDn').onclick=()=>xGo(-1);
 
 /* Sequência */
+const stepName=s=>s.col?'Cor sólida '+hex(s.col).toUpperCase():nameOf(s.id,s.rev&&PAIRED.has(s.id));
 let seq=store.get('melkSeq',[]),saved=store.get('melkSaved',[]),seqT=null,seqI=-1,seqOn=false;
 function drawSeq(){
-  $('seq').innerHTML=seq.length?seq.map((s,i)=>`<div class="step${i===seqI&&seqOn?' cur':''}" data-i="${i}"><b></b>
+  $('seq').innerHTML=seq.length?seq.map((s,i)=>`<div class="step${i===seqI&&seqOn?' cur':''}" data-i="${i}"><b>${s.col?`<span class="swc" style="background:${hex(s.col)}"></span>`:''}<span></span></b>
   <span class="acts"><button data-a="up" aria-label="Subir">↑</button><button data-a="del" aria-label="Remover">✕</button></span>
-  <span class="p"><label>Duração (s) <input type="number" data-f="secs" min="2" max="600" value="${s.secs}"></label><label>Veloc. <input type="number" data-f="spd" min="0" max="100" value="${s.spd}"></label><label>Brilho <input type="number" data-f="bri" min="1" max="100" value="${s.bri??100}"></label></span></div>`).join('')
-  :'<div class="empty">Seu show está vazio. Escolha um efeito em <b>Criar</b> ou <b>Efeitos</b> e toque em <b>Adicionar ao Show</b>.</div>';
-  $('seq').querySelectorAll('.step b').forEach((el,i)=>el.textContent=(i+1)+'. '+nameOf(seq[i].id,seq[i].rev&&PAIRED.has(seq[i].id)));
+  <span class="p"><label>Duração (s) <input type="number" data-f="secs" min="2" max="600" value="${s.secs}"></label><label>Veloc. <input type="number" data-f="spd" min="0" max="100" value="${s.col?'':s.spd}" ${s.col?'disabled placeholder="—"':''}></label><label>Brilho <input type="number" data-f="bri" min="1" max="100" value="${s.bri??100}"></label></span></div>`).join('')
+  :'<div class="empty">Seu show está vazio. Escolha um efeito em <b>Criar</b> ou <b>Efeitos</b>, ou uma cor em <b>Sólida</b>, e toque em <b>Adicionar</b>.</div>';
+  $('seq').querySelectorAll('.step b > span:last-child').forEach((el,i)=>el.textContent=(i+1)+'. '+stepName(seq[i]));
   store.set('melkSeq',seq);miUpd();
 }
-$('addSeq').onclick=()=>{if(cur.id==null){showMsg('Escolha um efeito primeiro.');return}
+const addColStep=()=>{seq.push({col:[...lastCol],secs:15,bri:+$('bri').value});drawSeq();showMsg('Cor adicionada ao show')};
+$('addCol').onclick=addColStep;
+$('addSeq').onclick=()=>{if(curKind==='color')return addColStep();if(cur.id==null){showMsg('Escolha um efeito ou uma cor primeiro.');return}
   seq.push({id:cur.id,rev:$('rev').checked,secs:15,spd:+$('spd').value,bri:+$('bri').value});drawSeq();showMsg('Adicionado ao show: '+nameOf(cur.id,$('rev').checked&&PAIRED.has(cur.id)))};
 $('seq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.step').dataset.i;
   if(b.dataset.a==='del')seq.splice(i,1);else if(b.dataset.a==='up'&&i>0)[seq[i-1],seq[i]]=[seq[i],seq[i-1]];drawSeq()};
@@ -595,7 +603,8 @@ $('seq').onchange=e=>{const f=e.target.dataset.f;if(!f)return;const i=+e.target.
 async function stepSeq(){
   if(!seqOn||!seq.length)return;
   seqI=(seqI+1)%seq.length;const s=seq[seqI];drawSeq();
-  await playEffect(s.id,s.rev,s.spd,s.bri??+$('bri').value);
+  if(s.col){$('beam').classList.remove('live');await send(P.rgb(...s.col));await send(P.bri(s.bri??+$('bri').value))}
+  else await playEffect(s.id,s.rev,s.spd,s.bri??+$('bri').value);
   seqT=setTimeout(stepSeq,s.secs*1000);
 }
 function stopSeq(){if(typeof phStop==='function')phStop(true);seqOn=false;clearTimeout(seqT);seqI=-1;if($('seq'))drawSeq()}
@@ -616,7 +625,7 @@ $('mine').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b
 /* Cor fixa */
 const SW=[[255,0,0],[255,90,0],[255,200,0],[0,255,0],[0,255,160],[0,229,255],[0,60,255],[140,0,255],[255,0,200],[255,255,255]];
 $('sw').innerHTML=SW.map((c,i)=>`<button data-i="${i}" aria-label="Cor ${i+1}" style="background:rgb(${c.join(',')})"></button>`).join('');
-const setColor=rgb=>{stopSeq();$('beam').classList.remove('live');document.documentElement.style.setProperty('--c',`rgb(${rgb.join(',')})`);send(P.rgb(...rgb))};
+const setColor=rgb=>{stopSeq();lastCol=rgb;curKind='color';$('beam').classList.remove('live');document.documentElement.style.setProperty('--c',`rgb(${rgb.join(',')})`);send(P.rgb(...rgb))};
 $('sw').onclick=e=>{const b=e.target.closest('button');if(b)setColor(SW[+b.dataset.i])};
 const setColorT=thr(setColor,80);
 $('cp').oninput=e=>{const v=e.target.value;setColorT([1,3,5].map(i=>parseInt(v.slice(i,i+2),16)))};
@@ -705,7 +714,7 @@ showTab(store.get('melkTab','pers'));
 /* Mini player do show */
 function miUpd(){
   if(!$('miT'))return;
-  $('miT').textContent=seqOn&&seq[seqI]?'▶ '+nameOf(seq[seqI].id,seq[seqI].rev&&PAIRED.has(seq[seqI].id)):'Meu show';
+  $('miT').textContent=seqOn&&seq[seqI]?'▶ '+stepName(seq[seqI]):'Meu show';
   $('miS').textContent=seq.length?(seq.length+(seq.length>1?' efeitos':' efeito'))+(seqOn?' · '+(seqI+1)+' de '+seq.length:' · toque ▶ para tocar'):'Vazio · toque + para adicionar';
   $('miPlay').innerHTML=seqOn?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
   $('miPlay').setAttribute('aria-label',seqOn?'Parar o show':'Tocar o show');

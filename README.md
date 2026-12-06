@@ -10,7 +10,7 @@ Página web para controlar fitas de LED endereçáveis com controladora Bluetoot
 
 - **Tutorial e tela de conexão:** na primeira vez, um guia rápido explica como preparar o celular; depois, uma tela só para conectar a fita.
 
-- **Cor fixa:** cores prontas, seletor de qualquer cor e brilho.
+- **Cor sólida:** cores prontas, seletor de qualquer cor e brilho; a cor também pode entrar no Show.
 - **Efeitos:** os efeitos internos da controladora, organizados por grupo, incluindo efeitos que não aparecem nos apps oficiais, com inverter, velocidade e brilho.
 - **Personalizar:** escolha o estilo (Correndo, Ponto sobre fundo, Cauda, Água, Fluxo, Transição…) e depois a combinação de cores disponível.
 - **Show (playlist):** monte um "show" juntando efeitos, com duração e velocidade de cada um, e salve com um nome. Um mini player fixo deixa tocar, parar e adicionar efeitos de qualquer aba.
