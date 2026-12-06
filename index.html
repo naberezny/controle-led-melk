@@ -598,34 +598,34 @@ const o=(id,c,extra)=>Object.assign({id,c},extra||{});
 const seqO=(start,codes)=>codes.map((c,i)=>o(start+2*i,c));
 const STYLES=[
  {n:'Automático',d:'Misturas de todos os efeitos e animações especiais',o:[o(0,'7',{nm:'Automático'}),o(1,'7',{nm:'Mágico'}),o(212,'7',{nm:'Energia 7 cores'})]},
- {n:'Correndo',d:'Faixas de cor correm pela fita',o:seqO(89,['R','G','B','Y','C','P','W','7','RGB','YCP','BPCY','BGCY'])},
- {n:'Ponto sobre fundo',d:'Um ponto corre por cima de um fundo colorido',o:[
-   o(127,'R',{dot:'W'}),o(169,'R',{dot:'G'}),o(171,'B',{dot:'R'}),o(173,'Y',{dot:'C'}),o(175,'P',{dot:'Y'}),o(177,'Y',{dot:'W'}),o(179,'W',{dot:'Y'}),
-   ...seqO(129,['R','G','B','Y','C','P','W']).map(x=>Object.assign(x,{dot:'7'})),
-   ...[113,115,117,119,121,123,125,167].map(id=>o(id,'?',{unk:1}))]},
- {n:'Cauda',d:'Cometa com rastro',o:seqO(23,['7','R','G','B','Y','C','P','W'])},
+ {n:'Correndo',d:'Trechos acesos e apagados correndo',o:seqO(89,['R','G','B','Y','C','P','W','7','RGB','YCP','BPCY','BGCY'])},
+ {n:'Ponto sobre fundo',d:'Pontos correm por cima de um fundo colorido',o:[
+   o(113,'W',{dot:'R',many:1}),o(115,'R',{dot:'G',many:1}),o(117,'G',{dot:'B',many:1}),o(119,'B',{dot:'Y',many:1}),o(121,'Y',{dot:'C',many:1}),o(123,'C',{dot:'P',many:1}),o(125,'P',{dot:'W',many:1}),o(127,'R',{dot:'W',many:1}),
+   ...seqO(129,['R','G','B','Y','C','P','W']).map(x=>Object.assign(x,{dot:'7',many:1})),
+   o(167,'B',{dot:'C'}),o(169,'R',{dot:'G'}),o(171,'B',{dot:'R'}),o(173,'Y',{dot:'C'}),o(175,'P',{dot:'Y'}),o(177,'Y',{dot:'W'}),o(179,'W',{dot:'Y'})]},
+ {n:'Cauda',d:'Rastros brilhantes correndo sobre a cor',o:seqO(23,['7','R','G','B','Y','C','P','W'])},
  {n:'Letreiro',d:'Luzes de letreiro andando',o:['R','G','B','Y','C','P','W'].map((c,i)=>o(205+i,c))},
- {n:'Água',d:'Ondas que escorrem',o:seqO(39,['7','RGB','YCP','RG','GB','YB','YC','CP','W'])},
- {n:'Fecha / abre',d:'Cortina que abre e fecha',o:seqO(57,['7','RGB','YCP','R','G','B','Y','C','P','W'])},
- {n:'Fluxo',d:'Cor no meio de branco, ou o contrário',o:[...seqO(143,['WRW','WGW','WBW','WYW','WCW','WPW']),...seqO(155,['RWR','GWG','BWB','YWY','CWC','PWP'])]},
- {n:'Transição',d:'Troca suave entre cores',o:[...seqO(3,['7','RGB','YCP']),...seqO(9,['R','G','B','C','Y','P','W']).map(x=>Object.assign(x,{six:1}))]},
- {n:'Corrida',d:'Blocos disputando corrida',o:seqO(77,['7','RGB','YCP'])},
- {n:'Onda',d:'Onda de cores',o:seqO(83,['7','RGB','YCP'])},
- {n:'Varredura',d:'Enche e esvazia',o:[...seqO(181,['7','RGB','YCP']),...seqO(187,['7','RGB','YCP']).map(x=>Object.assign(x,{co:1}))]},
+ {n:'Água',d:'Faixas das cores escorrendo, sem apagar',o:seqO(39,['7','RGB','YCP','RG','GB','YB','YC','CP','W'])},
+ {n:'Fecha / abre',d:'Uma cor fecha das pontas sobre a outra',o:seqO(57,['7','RGB','YCP','R','G','B','Y','C','P','W'])},
+ {n:'Fluxo',d:'Faixas de cor e branco correndo',o:[...seqO(143,['WRW','WGW','WBW','WYW','WCW','WPW']),...seqO(155,['RWR','GWG','BWB','YWY','CWC','PWP'])]},
+ {n:'Transição',d:'Blocos de cores correndo pela fita',o:[...seqO(3,['7','RGB','YCP']),...seqO(9,['R','G','B','C','Y','P','W']).map(x=>Object.assign(x,{six:1}))]},
+ {n:'Corrida',d:'Uma cor invade a outra a partir do início',o:seqO(77,['7','RGB','YCP'])},
+ {n:'Onda',d:'Blocos curtos das cores correndo',o:seqO(83,['7','RGB','YCP'])},
+ {n:'Varredura',d:'Uma cor enche a fita sobre listras',o:[...seqO(181,['7','RGB','YCP']),...seqO(187,['7','RGB','YCP']).map(x=>Object.assign(x,{co:1}))]},
  {n:'Gradual',d:'Fita inteira mudando de cor devagar',o:[o(199,'7'),o(200,'RY'),o(201,'RP'),o(202,'GC'),o(203,'GY'),o(204,'BP')]},
  {n:'Pulando',d:'Troca de cor de uma vez',o:[o(193,'7'),o(194,'RGB'),o(195,'YCP')]},
  {n:'Piscando',d:'Estrobo',o:[o(196,'7'),o(197,'RGB'),o(198,'YCP')]},
 ];
 STYLES.forEach(st=>{st.o=st.o.flatMap(x=>PAIRED.has(x.id)?[x,Object.assign({},x,{id:x.id+1,rv:1})]:[x])});
 let styI=store.get('melkSty',0);
-const optLabel=x=>x.nm?x.nm:x.unk?('Ponto #'+(x.rv?x.id-1:x.id)):x.dot?(x.dot==='7'?'7 cores em '+NM[x.c]:NM[x.dot]+' em '+NM[x.c]):x.six?('6 cores → '+NM[x.c]):(lbl(x.c)+(x.co?' (abre/fecha)':''));
+const optLabel=x=>x.nm?x.nm:x.unk?('Ponto #'+(x.rv?x.id-1:x.id)):x.dot?(x.dot==='7'?'Pontos 7 cores em '+NM[x.c]:(x.many?'Pontos ':'Ponto ')+NM[x.dot].toLowerCase()+' em '+NM[x.c].toLowerCase()):x.six?('Blocos com '+NM[x.c].toLowerCase()):(lbl(x.c)+(x.co?' (abre/fecha)':''));
 STYLES.forEach(st=>st.o.forEach(x=>{NAME[x.id]=x.unk?(st.n+' · Ponto #'+(x.rv?x.id-1:x.id)+(x.rv?' (invertido)':'')):st.n+' · '+optLabel(x)+(x.rv?' (invertido)':'')}));
 const thumb=x=>x.unk?'repeating-linear-gradient(45deg,#3a2b44 0 6px,#2a2030 6px 12px)':bgOf(x.c);
 function drawSty(){
   $('acc').innerHTML=STYLES.map((st,i)=>{const mix=[...new Set(st.o.filter(x=>!x.unk).flatMap(x=>x.c==='7'?['7']:x.c.split('')))];
     const th=mix.includes('7')||mix.length>4?RAINBOW:`linear-gradient(90deg,${mix.map(k=>HX[k]).join(',')})`;
     return `<details class="acc" data-i="${i}"${i===styI?' open':''}><summary><canvas class="th" width="112" height="112" data-g="${i}"></canvas><span class="tt"><b>${st.n}</b><small>${st.d}</small></span><span class="cnt2">${st.o.length}</span></summary>
-    <div class="body"><div class="opts">${st.o.map(x=>`<button data-id="${x.id}"${x.rv?' class="rv"':''}><em>${x.id}${x.rv?'<u>invertido</u>':''}</em><canvas class="oth" width="112" height="112"></canvas><span></span></button>`).join('')}</div>${st.n==='Ponto sobre fundo'?'<p class="note">As opções com listras ainda não foram identificadas: teste para ver as cores.</p>':''}<div class="ctlIn"></div></div></details>`}).join('');
+    <div class="body"><div class="opts">${st.o.map(x=>`<button data-id="${x.id}"${x.rv?' class="rv"':''}><em>${x.id}${x.rv?'<u>invertido</u>':''}</em><canvas class="oth" width="112" height="112"></canvas><span></span></button>`).join('')}</div><div class="ctlIn"></div></div></details>`}).join('');
   $('acc').querySelectorAll('.acc').forEach(d=>{const st=STYLES[+d.dataset.i];d.querySelectorAll('.opts span').forEach((el,k)=>el.textContent=optLabel(st.o[k]))});
   markSel();
 }
@@ -646,19 +646,25 @@ const R7=['#ff2a2a','#ff8a1f','#ffd21f','#22e05a','#1fe0ff','#2a5bff','#a63bff']
 const mixc=(a,b,f)=>a.map((v,k)=>v+(b[k]-v)*f);
 const palAt=(pal,x)=>{x=((x%pal.length)+pal.length)%pal.length;const i=Math.floor(x);return mixc(pal[i],pal[(i+1)%pal.length],x-i)};
 const OFF=[0,0,0];const sc=(c,f)=>c.map(v=>v*f);
+const WHT=[235,235,235];
+const pairOf=(p)=>p.length===1?[p[0],sc(p[0],.25)]:[p[0],p[p.length-1]];
 const SIM={
  'Automático':(i,t,p)=>palAt(R7,i/6+t*1.2),
- 'Correndo':(i,t,p)=>p[Math.floor((i+t*10)/5)%p.length],
- 'Ponto sobre fundo':(i,t,p,o)=>{const d=Math.abs(i-((t*14)%SIMN));const dc=o&&o.dot?(o.dot==='7'?palAt(R7,t*2):h2a(HX[o.dot])):[255,255,255];return d<1.6?dc:sc(o&&o.unk?[90,80,110]:p[0],.75)},
- 'Cauda':(i,t,p)=>{const h=(t*16)%SIMN,d=h-i;return d>=0&&d<10?sc(palAt(p,t*.5),Math.pow(1-d/10,1.6)):OFF},
- 'Letreiro':(i,t,p)=>(i+Math.floor(t*8))%3===0?p[0]:sc(p[0],.08),
- 'Água':(i,t,p)=>sc(palAt(p,i/14+t*.3),.25+.75*Math.max(0,Math.sin(i*.45-t*5))),
- 'Fecha / abre':(i,t,p)=>{const ph=(t*.6)%2,f=ph<1?ph:2-ph,c=Math.abs(i-(SIMN-1)/2)/(SIMN/2);return c>=1-f?palAt(p,Math.floor(t*.3)):OFF},
- 'Fluxo':(i,t,p,o)=>{const d=Math.abs(i-((t*12)%(SIMN+10)-5));if(o&&o.c.length===3){return d<4?h2a(HX[o.c[1]]):h2a(HX[o.c[0]])}return d<4?p[0]:[235,235,235]},
- 'Transição':(i,t,p)=>palAt(p,t*.5),
- 'Corrida':(i,t,p)=>{const a=(t*14)%SIMN,b=(t*9)%SIMN;return Math.abs(i-a)<3?p[0]:Math.abs(i-b)<3?p[1%p.length]:OFF},
- 'Onda':(i,t,p)=>palAt(p,(Math.sin(i*.25-t*3)+1)/2*(p.length-1)),
- 'Varredura':(i,t,p)=>{const ph=(t*.7)%2,c=palAt(p,Math.floor(t*.35));return ph<1?(i<ph*SIMN?c:OFF):(i>=(ph-1)*SIMN?c:OFF)},
+ 'Correndo':(i,t,p)=>{const u=i+t*10,s=Math.floor(u/6);return (u%6)<4?p[s%p.length]:OFF},
+ 'Ponto sobre fundo':(i,t,p,o)=>{const dot=o&&o.dot?(o.dot==='7'?null:h2a(HX[o.dot])):[255,255,255];const bg=o?h2a(HX[o.c]):p[0];
+   if(o&&o.many||!o){const u=(i+t*9)%9;return u<1.6?(dot||palAt(R7,Math.floor((i+t*9)/9))):sc(bg,.85)}
+   const d=Math.abs(i-((t*14)%SIMN));return d<1.6?(dot||palAt(R7,t*2)):sc(bg,.85)},
+ 'Cauda':(i,t,p)=>{const c=p.length>1?palAt(p,(i+t*8)/8):p[0],u=(i+t*14)%12;return sc(c,u<5?1-u*.12:.35)},
+ 'Letreiro':(i,t,p)=>sc(p[0],(i+Math.floor(t*8))%3===0?1:.3),
+ 'Água':(i,t,p)=>{const n=p.length===1?2:p.length,x=((i+t*6)/7)%n,k=Math.floor(x);const a=p.length===1?(k?sc(p[0],.35):p[0]):p[k%p.length];return a},
+ 'Fecha / abre':(i,t,p,o)=>{if(p.length===1){return sc(p[0],(i+t*10)%6<2.5?1:.35)}
+   const ph=(t*.6)%1,[a,b]=pairOf(p.length===7?[[255,42,42],WHT,[42,91,255],WHT]:p,t*.6,1),c=Math.abs(i-(SIMN-1)/2)/(SIMN/2);return c>=1-ph?a:b},
+ 'Fluxo':(i,t,p,o)=>{let a,b;if(o&&o.c.length===3){a=h2a(HX[o.c[1]]);b=h2a(HX[o.c[0]])}else{a=p[Math.floor(t*.5)%p.length];b=WHT}return ((i+t*8)%14)<7?a:b},
+ 'Transição':(i,t,p,o)=>{let q=p;if(o&&o.six){const b=h2a(HX[o.c]);q=[b,R7[2],b,R7[3],b,R7[5],b,R7[0]]}return q[Math.floor((i+t*8)/4)%q.length]},
+ 'Corrida':(i,t,p)=>{const ph=(t*.55)%1,[a,b]=pairOf(p.length===7?[[255,42,42],WHT]:p,t*.55,1);return i<ph*SIMN?a:b},
+ 'Onda':(i,t,p)=>{const q=p.length===1?[p[0],sc(p[0],.3)]:p;return q[Math.floor((i+t*9)/2)%q.length]},
+ 'Varredura':(i,t,p,o)=>{const ph=(t*.55)%1,[a,b]=pairOf(p.length===7?[[255,42,42],WHT]:p,t*.55,1),stripe=Math.floor((i+t*4)/2)%2?b:sc(b,.35);
+   if(o&&o.co){const c=Math.abs(i-(SIMN-1)/2)/(SIMN/2);return c>=1-ph?a:stripe}return i<ph*SIMN?a:stripe},
  'Gradual':(i,t,p)=>palAt(p,t*.25),
  'Pulando':(i,t,p)=>p[Math.floor(t*1.6)%p.length],
  'Piscando':(i,t,p)=>Math.floor(t*6)%2?p[Math.floor(t*3)%p.length]:OFF,
