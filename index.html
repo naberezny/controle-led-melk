@@ -228,7 +228,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .fx button small{display:block;color:var(--mut);font-size:11px}
 .exp{display:flex;align-items:center;gap:8px;padding-bottom:12px}
 .exp button{min-height:52px;min-width:56px;font-size:20px;font-weight:700}
-.exp output{flex:1;text-align:center;font:800 28px Orbitron,sans-serif;color:#cdeaff;text-shadow:0 0 10px var(--glow)}
+.exp input{flex:1;min-width:0;width:100%;height:52px;text-align:center;font:800 28px Orbitron,sans-serif;color:#cdeaff;text-shadow:0 0 10px var(--glow);background:rgba(47,180,255,.04);border:1px dashed rgba(47,180,255,.35);border-radius:14px;outline:none;-moz-appearance:textfield;appearance:textfield}
+.exp input::-webkit-inner-spin-button,.exp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.exp input:focus{border:1px solid var(--neon);box-shadow:0 0 14px rgba(47,180,255,.35)}
 .sty{display:flex;flex-wrap:wrap;gap:8px}
 .sty button{min-height:44px;padding:0 16px;border-radius:22px;font-size:15px}
 .accs{display:grid;gap:10px}
@@ -324,8 +326,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="slot" data-slot="efeitos"></div>
       <details class="grp" style="margin-top:14px">
         <summary>Ir direto pelo número</summary>
-        <div class="exp"><button id="xDn" aria-label="Efeito anterior">◀</button><output id="xO">0</output><button id="xUp" aria-label="Próximo efeito">▶</button></div>
-        <p class="note" style="margin:0 0 14px">Percorra os efeitos de 0 a 212 em ordem.</p>
+        <div class="exp"><button id="xDn" aria-label="Efeito anterior">◀</button><input id="xO" type="number" inputmode="numeric" min="0" max="212" value="0" enterkeyhint="go" aria-label="Número do efeito (0 a 212)"><button id="xUp" aria-label="Próximo efeito">▶</button></div>
+        <p class="note" style="margin:0 0 14px">Toque no número para digitar (0 a 212) ou use as setas.</p>
       </details>
     </section>
   </div>
@@ -617,7 +619,11 @@ $('spd').oninput=e=>{$('spdO').textContent=e.target.value;sendSpd(+e.target.valu
 const syncBri=v=>{['bri','briC'].forEach(k=>$(k).value=v);$('briO').textContent=v;$('briCO').textContent=v;sendBri(+v)};
 $('bri').oninput=e=>syncBri(e.target.value);$('briC').oninput=e=>syncBri(e.target.value);
 let xv=0;
-const xGo=d=>{xv=Math.max(0,Math.min(212,xv+d));$('xO').textContent=xv;pick(xv)};
+const xSet=v=>{xv=Math.max(0,Math.min(212,v|0));$('xO').value=xv;pick(xv)};
+const xGo=d=>xSet(xv+d);
+$('xO').onfocus=e=>e.target.select();
+$('xO').onchange=e=>{const v=parseInt(e.target.value,10);if(isNaN(v)){e.target.value=xv;return}xSet(v)};
+$('xO').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('xUp').onclick=()=>xGo(1);$('xDn').onclick=()=>xGo(-1);
 
 /* Sequência */
