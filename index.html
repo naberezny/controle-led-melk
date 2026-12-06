@@ -175,8 +175,11 @@ h4{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px;letter-spac
 .pw{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pw button{min-height:96px;font-weight:600;font-size:15px;display:grid;justify-items:center;align-content:center;gap:8px;border-radius:20px}
 .pw svg{width:34px;height:34px}
-.pw button.sel{background:rgba(47,180,255,.16);border-color:var(--neon);color:#eaf6ff;box-shadow:0 0 22px rgba(47,180,255,.45),inset 0 0 16px rgba(47,180,255,.22)}
-.pw button.sel svg{color:var(--neon);filter:drop-shadow(0 0 8px var(--neon))}
+#bOn{--c:34,224,110;--h:#22e06e}#bOff{--c:255,59,74;--h:#ff3b4a}
+.pw button{background:rgba(var(--c),.07);border-color:rgba(var(--c),.55);color:#f2fff6;box-shadow:0 0 12px rgba(var(--c),.2),inset 0 0 12px rgba(var(--c),.08)}
+.pw button svg{color:var(--h);filter:drop-shadow(0 0 6px var(--h))}
+.pw button:hover{border-color:var(--h);box-shadow:0 0 18px rgba(var(--c),.4),inset 0 0 14px rgba(var(--c),.15)}
+.pw button.sel{background:rgba(var(--c),.2);border-color:var(--h);color:#fff;box-shadow:0 0 26px rgba(var(--c),.55),inset 0 0 18px rgba(var(--c),.28)}
 .hh{margin:20px 4px 10px;font-size:15px}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:8px}
 .hgrid button{display:grid;justify-items:start;align-content:start;gap:4px;padding:16px 14px;min-height:118px;text-align:left;border-radius:18px;background:var(--card);border:1px solid var(--line);color:#eaf6ff;transition:border-color .2s,box-shadow .2s}
@@ -250,8 +253,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .acc>summary::-webkit-details-marker{display:none}
 .acc>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--neon);border-bottom:2px solid var(--neon);transform:rotate(45deg);margin:-4px 4px 0 auto;transition:transform .2s;flex:none}
 .acc[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
-.acc .th{flex:none;width:46px;height:14px;border-radius:7px;background-size:200% 100%;box-shadow:0 0 10px rgba(47,180,255,.25)}
-.acc[open] .th{animation:mv 3s linear infinite}
+.acc canvas.th{flex:none;width:56px;height:56px;border-radius:12px;background:#07050c;border:1px solid rgba(47,180,255,.25);box-shadow:0 0 10px rgba(47,180,255,.15)}
+.acc>summary{min-height:80px}
+.shp{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;color:var(--mut)}
+.shp .seg{display:inline-flex;border:1px solid rgba(47,180,255,.45);border-radius:12px;overflow:hidden}
+.shp .seg button{padding:7px 14px;font-size:13px;color:#cdeaff;background:transparent;border:0}
+.shp .seg button[aria-pressed=true]{background:rgba(47,180,255,.2);color:#fff;box-shadow:inset 0 0 10px rgba(47,180,255,.3)}
 .acc .tt{min-width:0}
 .acc .tt b{display:block;font-weight:600}
 .acc .tt small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
@@ -346,6 +353,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <section class="card">
       <h3>Efeitos</h3>
       <p class="lead">Todos os 213 efeitos gravados na controladora, inclusive os que nenhum app mostra. Abra um tipo de efeito e escolha as cores.</p>
+      <div class="shp">Miniatura da fita:<span class="seg" id="shp"><button data-s="s">Em S</button><button data-s="coil">Enrolada</button></span></div>
       <div class="accs" id="acc"></div>
       <div class="slot" data-slot="efeitos"></div>
       <details class="grp" style="margin-top:14px">
@@ -607,11 +615,58 @@ const thumb=x=>x.unk?'repeating-linear-gradient(45deg,#3a2b44 0 6px,#2a2030 6px 
 function drawSty(){
   $('acc').innerHTML=STYLES.map((st,i)=>{const mix=[...new Set(st.o.filter(x=>!x.unk).flatMap(x=>x.c==='7'?['7']:x.c.split('')))];
     const th=mix.includes('7')||mix.length>4?RAINBOW:`linear-gradient(90deg,${mix.map(k=>HX[k]).join(',')})`;
-    return `<details class="acc" data-i="${i}"${i===styI?' open':''}><summary><span class="th" style="background:${th}"></span><span class="tt"><b>${st.n}</b><small>${st.d}</small></span><span class="cnt2">${st.o.length}</span></summary>
+    return `<details class="acc" data-i="${i}"${i===styI?' open':''}><summary><canvas class="th" width="112" height="112" data-g="${i}"></canvas><span class="tt"><b>${st.n}</b><small>${st.d}</small></span><span class="cnt2">${st.o.length}</span></summary>
     <div class="body"><div class="opts">${st.o.map(x=>`<button data-id="${x.id}"${x.rv?' class="rv"':''}><em>${x.id}${x.rv?'<u>invertido</u>':''}</em><i style="background:${thumb(x)}">${x.dot?`<b style="background:${x.dot==='7'?RAINBOW:HX[x.dot]}"></b>`:''}</i><span></span></button>`).join('')}</div>${st.n==='Ponto sobre fundo'?'<p class="note">As opções com listras ainda não foram identificadas: teste para ver as cores.</p>':''}<div class="ctlIn"></div></div></details>`}).join('');
   $('acc').querySelectorAll('.acc').forEach(d=>{const st=STYLES[+d.dataset.i];d.querySelectorAll('.opts span').forEach((el,k)=>el.textContent=optLabel(st.o[k]))});
   markSel();
 }
+/* Miniaturas animadas */
+const SIMN=42;let shape=store.get('melkShape','s');
+function pathPts(kind){const pts=[];
+  if(kind==='coil'){const turns=2.6,r0=46,r1=12;for(let k=0;k<SIMN;k++){const u=k/(SIMN-1),a=-Math.PI/2+u*turns*2*Math.PI,r=r0-(r0-r1)*u;pts.push([56+r*Math.cos(a),56+r*Math.sin(a)])}}
+  else{const L=[];const xs=18,xe=94,ys=[22,56,90],rr=17;
+    // S: linha de cima →, curva, meio ←, curva, baixo →
+    const seg=[];seg.push(t=>[xs+(xe-xs)*t,ys[0]]);seg.push(t=>{const a=-Math.PI/2+Math.PI*t;return[xe+rr*Math.cos(a),(ys[0]+ys[1])/2+rr*Math.sin(a)]});
+    seg.push(t=>[xe-(xe-xs)*t,ys[1]]);seg.push(t=>{const a=-Math.PI/2-Math.PI*t;return[xs+rr*Math.cos(a),(ys[1]+ys[2])/2+rr*Math.sin(a)]});seg.push(t=>[xs+(xe-xs)*t,ys[2]]);
+    const lens=[76,Math.PI*rr,76,Math.PI*rr,76],tot=lens.reduce((a,b)=>a+b);
+    for(let k=0;k<SIMN;k++){let d=k/(SIMN-1)*tot,j=0;while(j<4&&d>lens[j]){d-=lens[j];j++}pts.push(seg[j](Math.min(1,d/lens[j])))}}
+  return pts}
+let PTS=pathPts(shape);
+const h2a=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const R7=['#ff2a2a','#ff8a1f','#ffd21f','#22e05a','#1fe0ff','#2a5bff','#a63bff'].map(h2a);
+const mixc=(a,b,f)=>a.map((v,k)=>v+(b[k]-v)*f);
+const palAt=(pal,x)=>{x=((x%pal.length)+pal.length)%pal.length;const i=Math.floor(x);return mixc(pal[i],pal[(i+1)%pal.length],x-i)};
+const OFF=[0,0,0];const sc=(c,f)=>c.map(v=>v*f);
+const SIM={
+ 'Automático':(i,t,p)=>palAt(R7,i/6+t*1.2),
+ 'Correndo':(i,t,p)=>p[Math.floor((i+t*10)/5)%p.length],
+ 'Ponto sobre fundo':(i,t,p)=>{const d=Math.abs(i-((t*14)%SIMN));return d<1.6?[255,255,255]:sc(p[0],.75)},
+ 'Cauda':(i,t,p)=>{const h=(t*16)%SIMN,d=h-i;return d>=0&&d<10?sc(palAt(p,t*.5),Math.pow(1-d/10,1.6)):OFF},
+ 'Letreiro':(i,t,p)=>(i+Math.floor(t*8))%3===0?p[0]:sc(p[0],.08),
+ 'Água':(i,t,p)=>sc(palAt(p,i/14+t*.3),.25+.75*Math.max(0,Math.sin(i*.45-t*5))),
+ 'Fecha / abre':(i,t,p)=>{const ph=(t*.6)%2,f=ph<1?ph:2-ph,c=Math.abs(i-(SIMN-1)/2)/(SIMN/2);return c>=1-f?palAt(p,Math.floor(t*.3)):OFF},
+ 'Fluxo':(i,t,p)=>{const d=Math.abs(i-((t*12)%(SIMN+10)-5));return d<4?p[0]:[235,235,235]},
+ 'Transição':(i,t,p)=>palAt(p,t*.5),
+ 'Corrida':(i,t,p)=>{const a=(t*14)%SIMN,b=(t*9)%SIMN;return Math.abs(i-a)<3?p[0]:Math.abs(i-b)<3?p[1%p.length]:OFF},
+ 'Onda':(i,t,p)=>palAt(p,(Math.sin(i*.25-t*3)+1)/2*(p.length-1)),
+ 'Varredura':(i,t,p)=>{const ph=(t*.7)%2,c=palAt(p,Math.floor(t*.35));return ph<1?(i<ph*SIMN?c:OFF):(i>=(ph-1)*SIMN?c:OFF)},
+ 'Gradual':(i,t,p)=>palAt(p,t*.25),
+ 'Pulando':(i,t,p)=>p[Math.floor(t*1.6)%p.length],
+ 'Piscando':(i,t,p)=>Math.floor(t*6)%2?p[Math.floor(t*3)%p.length]:OFF,
+};
+function grpPal(st){const m=[...new Set(st.o.filter(x=>!x.unk).flatMap(x=>x.c==='7'?['7']:x.c.split('')))];return m.includes('7')||m.length>5?R7:m.map(k=>h2a(HX[k]))}
+const GPAL=STYLES.map(grpPal);
+let thLast=0;
+function thTick(ts){requestAnimationFrame(thTick);
+  if(ts-thLast<33||document.hidden||!document.getElementById('t-efeitos').classList.contains('on'))return;thLast=ts;const t=ts/1000;
+  document.querySelectorAll('canvas.th').forEach(cv=>{const r=cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+    const g=+cv.dataset.g,st=STYLES[g],f=SIM[st.n]||SIM['Automático'],pal=GPAL[g],x=cv.getContext('2d');
+    x.clearRect(0,0,112,112);x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1d1728';x.beginPath();PTS.forEach(([a,b],k)=>k?x.lineTo(a,b):x.moveTo(a,b));x.stroke();
+    PTS.forEach(([a,b],k)=>{const c=f(k,t,pal).map(v=>Math.round(Math.max(0,Math.min(255,v))));if(c[0]+c[1]+c[2]<12)return;const col=`rgb(${c})`;x.shadowColor=col;x.shadowBlur=8;x.fillStyle=col;x.beginPath();x.arc(a,b,3.2,0,7);x.fill()});x.shadowBlur=0})}
+requestAnimationFrame(thTick);
+function shpUpd(){document.querySelectorAll('#shp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===shape))}
+$('shp').onclick=e=>{const b=e.target.closest('button');if(!b)return;shape=b.dataset.s;store.set('melkShape',shape);PTS=pathPts(shape);shpUpd()};
+shpUpd();
 function placeCtl(){
   if(!document.getElementById('t-efeitos').classList.contains('on'))return;
   const btn=cur.id==null?null:($('acc').querySelector(`.opts button[data-id="${cur.id}"]`));
