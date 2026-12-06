@@ -154,7 +154,7 @@ h4{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px;letter-spac
 <style>
 /* ---------- App ---------- */
 #scrMain{flex-direction:column;max-width:600px;margin:0 auto;padding:0 16px calc(96px + var(--safe))}
-.top{position:sticky;top:0;z-index:10;padding:max(12px,env(safe-area-inset-top)) 0 4px;margin:0 -16px;padding-left:16px;padding-right:16px;background:linear-gradient(var(--bg) 82%,rgba(13,10,20,0))}
+.top{position:sticky;top:0;z-index:10;padding:max(12px,env(safe-area-inset-top)) 0 14px;margin:0 -16px;padding-left:16px;padding-right:16px;background:linear-gradient(var(--bg) 82%,rgba(13,10,20,0))}
 .topRow{display:flex;align-items:center;gap:10px}
 .dev{flex:1;display:flex;align-items:center;gap:10px;min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 12px}
 .dev .d{width:10px;height:10px;border-radius:50%;background:#5b5470;flex:none}
@@ -180,7 +180,7 @@ h4{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px;letter-spac
 .pw button{background:rgba(var(--c),.07);border-color:rgba(var(--c),.55);color:#f2fff6;box-shadow:0 0 12px rgba(var(--c),.2),inset 0 0 12px rgba(var(--c),.08)}
 .pw button svg{color:var(--h);filter:drop-shadow(0 0 6px var(--h))}
 .pw button:hover{border-color:var(--h);box-shadow:0 0 18px rgba(var(--c),.4),inset 0 0 14px rgba(var(--c),.15)}
-.pw button.sel{background:rgba(var(--c),.2);border-color:var(--h);color:#fff;box-shadow:0 0 26px rgba(var(--c),.55),inset 0 0 18px rgba(var(--c),.28)}
+.pw button.sel{background:rgba(var(--c),.2)!important;border-color:var(--h)!important;color:#fff!important;box-shadow:0 0 0 1px var(--h),0 0 26px rgba(var(--c),.55),inset 0 0 18px rgba(var(--c),.28)!important;text-shadow:none!important}
 .hh{margin:20px 4px 10px;font-size:15px}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:8px}
 .hgrid button{display:grid;justify-items:start;align-content:start;gap:4px;padding:16px 14px;min-height:118px;text-align:left;border-radius:18px;background:var(--card);border:1px solid var(--line);color:#eaf6ff;transition:border-color .2s,box-shadow .2s}
@@ -325,6 +325,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .mini svg{width:20px;height:20px}
 .mini .pri svg{color:#03101f}
 #scrMain.hasMini{padding-bottom:calc(160px + var(--safe))}
+#scrMain.onHome .mini{display:none}
+#scrMain.hasMini.onHome{padding-bottom:calc(96px + var(--safe))}
+[data-screen=main] #scrMain.onHome~.msg,#scrMain.onHome .msg{bottom:calc(96px + var(--safe))}
 [data-screen=main] .msg{bottom:calc(162px + var(--safe))}
 </style>
 
@@ -849,7 +852,7 @@ function showTab(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
   const slot=document.querySelector(`.slot[data-slot="${t}"]`);if(slot)slot.appendChild($('ctlBox'));
-  store.set('melkTab',t);if(t==='efeitos')placeCtl();if(t==='home')drawHome();window.scrollTo(0,0);
+  $('scrMain').classList.toggle('onHome',t==='home');store.set('melkTab',t);if(t==='efeitos')placeCtl();if(t==='home')drawHome();window.scrollTo(0,0);
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)};
 const navIc=t=>document.querySelector(`.tabs button[data-t="${t}"] svg`).outerHTML;
