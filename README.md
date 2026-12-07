@@ -1,6 +1,6 @@
 # Controle LED MELK
 
-Página web para controlar fitas de LED endereçáveis com controladora Bluetooth **MELK-OA10** (a mesma do app **Lotus Lamp X**), direto do navegador, sem instalar nada.
+Página web para controlar fitas de LED endereçáveis com controladora Bluetooth **MELK** (as mesmas do app **Lotus Lamp X**; testado na MELK-OA10), direto do navegador, sem instalar nada.
 
 **Abrir:** https://naberezny.github.io/controle-led-melk/
 
@@ -21,9 +21,9 @@ Página web para controlar fitas de LED endereçáveis com controladora Bluetoot
 
 ## Como usar
 
-1. Abra https://naberezny.github.io/controle-led-melk/ no **Chrome** (Android, Windows, macOS ou Linux).
-2. Feche o app Lotus Lamp X, porque a controladora aceita só uma conexão por vez.
-3. Toque em **Conectar à MELK-OA10** e escolha a fita.
+1. Abra https://naberezny.github.io/controle-led-melk/ no **Chrome** (Android, Windows, macOS ou Linux). No iPhone, use o app **Bluefy**.
+2. Feche o app que você usa com a fita (por exemplo, Lotus Lamp X), porque a controladora aceita só uma conexão por vez.
+3. Toque em **Conectar** e escolha a fita (o nome começa com MELK ou ELK).
 
 O modo "Música pelo celular" precisa de permissão de microfone e só funciona com a página aberta direto no navegador, fora de iframes.
 
