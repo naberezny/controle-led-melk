@@ -222,9 +222,26 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .sw button{aspect-ratio:1;border-radius:14px;min-height:44px;border:2px solid rgba(255,255,255,.08)}
 .sw button:hover,.sw button:focus-visible{box-shadow:0 0 14px currentColor}
-.pick{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.pick{width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
 .pick input[type=color]{width:52px;height:44px;border:0;border-radius:10px;background:none;padding:0}
-.pick span{font-size:15px;color:var(--mut)}
+.pick .pv{flex:none;width:44px;height:44px;border-radius:12px;background:var(--pc,#2fb4ff);box-shadow:0 0 14px var(--pc,#2fb4ff),inset 0 0 0 1px #fff3}
+.pick .pt{flex:1;display:grid;gap:2px}.pick .pt b{font-size:15px;font-weight:600;color:var(--ink)}.pick .pt small{font-size:12px;color:var(--mut)}
+.pick .chev{width:9px;height:9px;border-right:2px solid var(--neon);border-bottom:2px solid var(--neon);transform:rotate(45deg);margin:-4px 6px 0;transition:transform .2s}
+.pick[aria-expanded=true] .chev{transform:rotate(-135deg);margin-top:4px}
+.cpk[hidden]{display:none}
+.cpk{margin-top:10px;padding:12px;background:var(--bg2);border:1px solid rgba(47,180,255,.45);border-radius:14px;display:grid;gap:12px;animation:fade .2s ease}
+.sv{position:relative;height:190px;border-radius:12px;touch-action:none;cursor:crosshair;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--h,200),100%,50%))}
+.sv i{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0008,0 0 12px #0009;background:var(--pc);pointer-events:none}
+.hue{width:100%;-webkit-appearance:none;appearance:none;height:30px;background:transparent}
+input.hue[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+input.hue[type=range]::-moz-range-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+input.hue[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-6px;border-radius:50%;background:hsl(var(--h,200),100%,50%);border:3px solid #fff;box-shadow:0 0 0 1px #0008,0 0 10px #0008}
+input.hue[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:hsl(var(--h,200),100%,50%);border:3px solid #fff}
+.cprow{display:flex;align-items:center;gap:8px}
+.cprow .pv{flex:none;width:40px;height:40px;border-radius:10px;background:var(--pc);box-shadow:0 0 12px var(--pc)}
+.cprow input{width:96px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#0c0912;padding:0 10px;font:600 15px ui-monospace,monospace;color:var(--ink);text-transform:uppercase}
+.cprow button{flex:1;min-height:40px;font-size:13px;font-weight:600;padding:0 10px}
+.sw button{position:relative}
 .now{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .now b{flex:1;font-weight:600}
 .opts em u{text-decoration:none;font:600 7.5px/1 'Inter Tight',sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;padding:1px 4px;border-radius:5px;background:rgba(47,180,255,.12);color:#9fd8ff;vertical-align:1px}
@@ -377,7 +394,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <h3>Cor sólida</h3>
       <p class="lead">Toque numa cor para acender a fita inteira, sem animação.</p>
       <div class="sw" id="sw"></div>
-      <label class="pick"><input type="color" id="cp" value="#2fb4ff"><span>Escolher qualquer cor</span></label>
+      <button class="pick" id="cpOpen" type="button" aria-expanded="false"><span class="pv" id="cpPrev"></span><span class="pt"><b>Cor personalizada</b><small>Arraste e veja a fita mudar na hora</small></span><span class="chev"></span></button>
+      <div class="cpk" id="cpk" hidden>
+        <div class="sv" id="sv"><i id="svK"></i></div>
+        <input type="range" class="hue" id="hue" min="0" max="359" value="200" aria-label="Matiz">
+        <div class="cprow"><span class="pv" id="cpBig"></span><input id="cpHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Código da cor"><button class="nb" id="cpSave" type="button">Salvar em Minhas cores</button></div>
+      </div>
       <h4>MINHAS CORES</h4>
       <div class="mycols" id="mycols"></div>
       <h4>BRILHO</h4>
@@ -856,22 +878,44 @@ $('mine').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b
   stopSeq();seq=JSON.parse(JSON.stringify(saved[i].steps));drawSeq();if(b.dataset.a==='play')$('sPlay').click()};
 
 /* Cor fixa */
-const SW=[[255,0,0],[255,90,0],[255,200,0],[0,255,0],[0,255,160],[0,229,255],[0,60,255],[140,0,255],[255,0,200],[255,255,255]];
-$('sw').innerHTML=SW.map((c,i)=>`<button data-i="${i}" aria-label="Cor ${i+1}" style="background:rgb(${c.join(',')})"></button>`).join('');
+const SW=[['Vermelho',[255,0,0]],['Coral',[255,55,35]],['Laranja',[255,90,0]],['Âmbar',[255,150,0]],['Amarelo',[255,220,0]],
+ ['Lima',[170,255,0]],['Verde',[0,255,0]],['Menta',[0,255,120]],['Turquesa',[0,255,200]],['Ciano',[0,230,255]],
+ ['Azul-céu',[0,140,255]],['Azul',[0,40,255]],['Índigo',[70,0,255]],['Violeta',[140,0,255]],['Roxo',[190,0,255]],
+ ['Magenta',[255,0,255]],['Pink',[255,0,140]],['Rosa',[255,70,130]],['Branco quente',[255,170,80]],['Branco',[255,255,255]]];
+$('sw').innerHTML=SW.map(([n,c],i)=>`<button data-i="${i}" aria-label="${n}" title="${n}" style="background:rgb(${c.join(',')})"></button>`).join('');
 const setColor=rgb=>{stopSeq();lastCol=rgb;curKind='color';beamCol(rgb);document.documentElement.style.setProperty('--c',`rgb(${rgb.join(',')})`);send(P.rgb(...rgb))};
-$('sw').onclick=e=>{const b=e.target.closest('button');if(b)setColor(SW[+b.dataset.i])};
-const setColorT=thr(setColor,80);
+$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [n,c]=SW[+b.dataset.i];setColor(c);pkFrom(c,false)};
+const setColorT=thr(setColor,70);
 const h2rgb=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16));
-$('cp').oninput=e=>setColorT(h2rgb(e.target.value));
+const rgb2h=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+/* seletor de cor personalizada (HSV) */
+const hsv2rgb=(h,s,v)=>{const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return[f(5),f(3),f(1)].map(x=>Math.round(x*255))};
+const rgb2hsv=([r,g,b])=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;
+  if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,M?d/M:0,M]};
+let pk={h:200,s:.82,v:1};
+function pkPaint(){const c=hsv2rgb(pk.h,pk.s,pk.v),hx=rgb2h(c);const r=document.documentElement.style;
+  ['cpk','cpOpen'].forEach(k=>{$(k).style.setProperty('--pc',hx);$(k).style.setProperty('--h',Math.round(pk.h))});
+  $('svK').style.left=(pk.s*100)+'%';$('svK').style.top=((1-pk.v)*100)+'%';$('hue').value=Math.round(pk.h);
+  if(document.activeElement!==$('cpHex'))$('cpHex').value=hx.toUpperCase();return c}
+function pkFrom(c,send=true){[pk.h,pk.s,pk.v]=rgb2hsv(c);if(pk.s===0)pk.h=$('hue').value*1;pkPaint();if(send)setColor(c)}
+const pkLive=()=>setColorT(pkPaint());
+$('cpOpen').onclick=()=>{const o=$('cpk').hidden;$('cpk').hidden=!o;$('cpOpen').setAttribute('aria-expanded',o);if(o){pkLive();setTimeout(()=>$('cpk').scrollIntoView({block:'nearest',behavior:'smooth'}),50)}};
+(()=>{let on=false;const at=e=>{const r=$('sv').getBoundingClientRect();pk.s=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));pk.v=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));pkLive()};
+  $('sv').addEventListener('pointerdown',e=>{on=true;$('sv').setPointerCapture(e.pointerId);at(e)});
+  $('sv').addEventListener('pointermove',e=>{if(on)at(e)});
+  ['pointerup','pointercancel'].forEach(t=>$('sv').addEventListener(t,()=>{if(on){on=false;setColor(pkPaint())}}))})();
+$('hue').oninput=e=>{pk.h=+e.target.value;pkLive()};$('hue').onchange=()=>setColor(pkPaint());
+$('cpHex').oninput=e=>{let v=e.target.value.trim();if(v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v))pkFrom(h2rgb(v))};
+$('cpHex').onblur=()=>pkPaint();
 let myCols=store.get('melkCols',[]);
 function drawMyCols(){
-  $('mycols').innerHTML=myCols.length?myCols.map((c,i)=>`<span class="mc" style="--sh:${c}"><button data-i="${i}" style="background:${c}" aria-label="Usar a cor ${c}"></button><button data-del="${i}" aria-label="Remover a cor ${c}">×</button></span>`).join(''):'<div class="empty">As cores que você criar em "Escolher qualquer cor" ficam salvas aqui.</div>';
+  $('mycols').innerHTML=myCols.length?myCols.map((c,i)=>`<span class="mc" style="--sh:${c}"><button data-i="${i}" style="background:${c}" aria-label="Usar a cor ${c}"></button><button data-del="${i}" aria-label="Remover a cor ${c}">×</button></span>`).join(''):'<div class="empty">Crie uma cor em "Cor personalizada" e toque em "Salvar em Minhas cores".</div>';
 }
-$('cp').onchange=e=>{const v=e.target.value.toLowerCase();myCols=[v,...myCols.filter(c=>c!==v)].slice(0,16);store.set('melkCols',myCols);drawMyCols()};
+$('cpSave').onclick=()=>{const v=rgb2h(hsv2rgb(pk.h,pk.s,pk.v));myCols=[v,...myCols.filter(c=>c!==v)].slice(0,16);store.set('melkCols',myCols);drawMyCols();showMsg('Cor '+v.toUpperCase()+' salva em Minhas cores')};
 $('mycols').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del!=null){const c=myCols[+b.dataset.del];myCols.splice(+b.dataset.del,1);store.set('melkCols',myCols);drawMyCols();showMsg('Cor '+c.toUpperCase()+' removida');return}
-  const c=myCols[+b.dataset.i];$('cp').value=c;setColor(h2rgb(c))};
-drawMyCols();
+  pkFrom(h2rgb(myCols[+b.dataset.i]))};
+drawMyCols();pkPaint();
 
 /* Música: microfone da fita */
 const MIC=['Energia 1','Ritmo 1','Espectro 1','Rolagem 1','Energia 2','Ritmo 2','Espectro 2','Rolagem 2'];
