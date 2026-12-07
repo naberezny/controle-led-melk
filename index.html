@@ -296,20 +296,36 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .tm{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:6px}
 .tm:last-of-type{border:0}
 /* sequência */
-.seq{display:grid;gap:10px}
-.step{display:grid;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:10px 12px 8px;transition:border-color .2s,box-shadow .2s}
-.step .sh{display:flex;align-items:center;gap:8px}
-.step b{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere;display:flex;align-items:center;gap:10px;cursor:pointer}
-.step canvas.sth{flex:none;width:48px;height:48px;border-radius:12px;background:#07050c;border:1px solid rgba(47,180,255,.2)}
-.step .grip{flex:none;width:26px;height:44px;display:grid;place-items:center;color:#6f6a86;cursor:grab;touch-action:none;margin-left:-4px}
+.seq{display:grid;gap:8px;margin:0 -8px}
+.step{display:grid;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:8px 10px;transition:border-color .2s,box-shadow .2s}
+.step .sh{display:flex;align-items:center;gap:6px}
+.step b{flex:1;min-width:0;font-weight:600;font-size:14px;line-height:1.25;display:flex;align-items:center;gap:8px;cursor:pointer}
+.step canvas.sth{flex:none;width:44px;height:44px;border-radius:12px;background:#07050c;border:1px solid rgba(47,180,255,.2)}
+.step .grip{flex:none;width:20px;height:44px;display:grid;place-items:center;color:#6f6a86;cursor:grab;touch-action:none;margin-left:-4px}
 .step .grip svg{width:18px;height:18px}
-.step .del{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--mut)}
+.step .del{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--mut)}
 .step .del svg{width:15px;height:15px}
 .step .del:hover{color:#ff7a8a;border-color:rgba(255,92,138,.6)}
 .step.cur{border-color:var(--neon);box-shadow:0 0 0 1px var(--neon),0 0 18px var(--glow)}
 .step.drag{position:relative;z-index:5;opacity:.95;box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 0 1px var(--neon);transition:none}
 .step.drag .grip{cursor:grabbing;color:var(--neon)}
-.step .p{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+.step .p{display:grid;gap:2px;font-size:13px;color:var(--mut);padding-top:8px;border-top:1px solid var(--line);animation:fade .2s ease}
+.step .nm{flex:1;min-width:0;display:grid;gap:2px}
+.step .nm>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.step .nm small{font-size:11.5px;font-weight:500;color:var(--mut);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.step.cur .nm small{color:#9fd8ff}
+.step .chev{flex:none;width:8px;height:8px;border-right:2px solid var(--neon);border-bottom:2px solid var(--neon);transform:rotate(45deg);margin:-4px 2px 0;transition:transform .2s}
+.step.open .chev{transform:rotate(-135deg);margin-top:4px}
+.step .pl{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(47,180,255,.08);border:1px solid rgba(47,180,255,.45);color:#cdeaff}
+.step .pl svg{width:15px;height:15px}
+.step.cur .pl{background:var(--neon);color:#03101f;box-shadow:0 0 12px var(--glow)}
+.step .prog{height:3px;border-radius:2px;background:rgba(47,180,255,.15);overflow:hidden;margin:-2px 0 0}
+.step .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon2),var(--neon));box-shadow:0 0 8px var(--glow);animation:prog linear forwards}
+@keyframes prog{to{width:100%}}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:11px}
+.eq i{width:3px;background:var(--neon);border-radius:1px;animation:eq .8s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.25s}.eq i:nth-child(3){animation-delay:.5s}
+@keyframes eq{from{height:3px}to{height:11px}}
 .step .p .du{display:flex;align-items:center;gap:8px}
 .step .p .du input{width:72px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:#0c0912;padding:0 10px;font-size:16px;color:var(--ink)}
 .step .p .rg{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:8px}
@@ -388,7 +404,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   <div class="tab" id="t-seq">
     <section class="card">
       <h3>Minha playlist</h3>
-      <p class="lead">Junte efeitos e cores em sequência. Cada item tem a própria duração, velocidade e brilho. Toque num item para tocar a partir dele e arraste pela alça ⠿ para mudar a ordem.</p>
+      <p class="lead">Junte efeitos e cores em sequência. Cada item tem a própria duração, velocidade e brilho. Toque num item para ver as configurações, no ▶ para tocar a partir dele e arraste pela alça ⠿ para mudar a ordem.</p>
       <div class="seq" id="seq"></div>
       <div class="play"><button class="pl" id="sPlay">▶ Tocar playlist</button><button id="sStop">■ Parar</button></div>
       <h4>PLAYLISTS SALVAS</h4>
@@ -764,35 +780,42 @@ $('xUp').onclick=()=>xGo(1);$('xDn').onclick=()=>xGo(-1);
 /* Sequência */
 const stepName=s=>s.col?'Cor sólida '+hex(s.col).toUpperCase():nameOf(realId(s.id,s.rev));
 let seq=store.get('melkSeq',[]),saved=store.get('melkSaved',[]),seqT=null,seqI=-1,seqOn=false;
+let openStep=null; // item com as configurações abertas
+const stepSum=s=>s.secs+'s · vel. '+(s.col?'—':(s.spd??60))+' · bri. '+(s.bri??100);
 function drawSeq(){
-  $('seq').innerHTML=seq.length?seq.map((s,i)=>`<div class="step${i===seqI&&seqOn?' cur':''}" data-i="${i}">
+  $('seq').innerHTML=seq.length?seq.map((s,i)=>{const cur=i===seqI&&seqOn,op=s===openStep;return `<div class="step${cur?' cur':''}${op?' open':''}" data-i="${i}">
   <div class="sh"><span class="grip" aria-label="Arrastar para reordenar" title="Arraste para reordenar"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
-  <b><canvas class="sth" width="112" height="112"></canvas><span></span></b>
+  <b class="tg" aria-expanded="${op}"><canvas class="sth" width="112" height="112"></canvas><span class="nm"><span></span><small>${cur?'<i class="eq"><i></i><i></i><i></i></i>Tocando · ':''}${stepSum(s)}</small></span><span class="chev" aria-hidden="true"></span></b>
+  <button class="pl" data-a="play" aria-label="Tocar a partir deste item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
   <button class="del" data-a="del" aria-label="Remover da playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="p">
+  ${cur?`<div class="prog"><i style="animation-duration:${s.secs}s"></i></div>`:''}
+  ${op?`<div class="p">
     <label class="du">Duração <input type="number" data-f="secs" min="2" max="600" value="${s.secs}" inputmode="numeric"> s</label>
     ${s.col?'':`<label class="rg"><span>Velocidade</span><input type="range" data-f="spd" min="0" max="100" value="${s.spd??60}"><output>${s.spd??60}</output></label>`}
     <label class="rg"><span>Brilho</span><input type="range" data-f="bri" min="1" max="100" value="${s.bri??100}"><output>${s.bri??100}</output></label>
     <button class="rst" data-a="rst" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Restaurar padrão</button>
-  </div></div>`).join('')
+  </div>`:''}</div>`}).join('')
   :'<div class="empty">Sua playlist está vazia. Escolha um efeito em <b>Efeitos</b> ou uma cor em <b>Sólida</b>, e toque em <b>Adicionar</b>.</div>';
-  $('seq').querySelectorAll('.step b > span:last-child').forEach((el,i)=>el.textContent=(i+1)+'. '+stepName(seq[i]));
+  $('seq').querySelectorAll('.step .nm > span').forEach((el,i)=>el.textContent=(i+1)+'. '+stepName(seq[i]));
   store.set('melkSeq',seq);miUpd();
 }
+const sumUpd=i=>{const el=$('seq').querySelector(`.step[data-i="${i}"] .nm small`);if(el)el.lastChild.textContent=stepSum(seq[i])};
+function centerCur(){if(!document.getElementById('t-seq').classList.contains('on')||document.querySelector('.step.drag'))return;
+  const a=document.activeElement;if(a&&a.closest&&a.closest('#seq .p'))return;
+  const el=$('seq').querySelector('.step.cur');if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
 const addColStep=()=>{seq.push({col:[...lastCol],secs:15,bri:+$('bri').value});drawSeq();showMsg('Cor adicionada à playlist')};
 $('addCol').onclick=addColStep;
 $('addSeq').onclick=()=>{if(curKind==='color')return addColStep();if(cur.id==null){showMsg('Escolha um efeito ou uma cor primeiro.');return}
   seq.push({id:cur.id,secs:15,spd:+$('spd').value,bri:+$('bri').value});drawSeq();showMsg('Adicionado à playlist: '+nameOf(cur.id))};
 const liveStep=(i,f,v)=>{if(seqOn&&i===seqI&&ch){if(f==='spd')sendSpd(v);if(f==='bri')sendBri(v)}};
 $('seq').onclick=e=>{const b=e.target.closest('button');
-  if(!b){const st=e.target.closest('.step');if(!st||e.target.closest('.p')||e.target.closest('.grip'))return;
-    if(!ch){showMsg('Conecte primeiro à fita.');return}
-    clearTimeout(seqT);seqOn=true;seqI=+st.dataset.i-1;stepSeq();return}
+  if(!b){const t=e.target.closest('.tg');if(!t)return;const st=seq[+t.closest('.step').dataset.i];openStep=openStep===st?null:st;drawSeq();return}
   const i=+b.closest('.step').dataset.i;
+  if(b.dataset.a==='play'){if(!ch){showMsg('Conecte primeiro à fita.');return}clearTimeout(seqT);seqOn=true;seqI=i-1;stepSeq();return}
   if(b.dataset.a==='del'){const playing=seq[seqI];seq.splice(i,1);if(seqOn){seqI=playing&&seq.includes(playing)?seq.indexOf(playing):i-1}drawSeq();return}
   if(b.dataset.a==='rst'){const st=seq[i];if(!st.col)st.spd=60;st.bri=100;drawSeq();if(!st.col)liveStep(i,'spd',60);liveStep(i,'bri',100);showMsg('Item '+(i+1)+': velocidade e brilho no padrão')}};
 $('seq').oninput=e=>{const f=e.target.dataset.f;if(!f||e.target.value==='')return;const i=+e.target.closest('.step').dataset.i,st=seq[i];if(!st)return;
-  st[f]=+e.target.value;const o=e.target.nextElementSibling;if(o&&o.tagName==='OUTPUT')o.textContent=e.target.value;liveStep(i,f,+e.target.value)};
+  st[f]=+e.target.value;const o=e.target.nextElementSibling;if(o&&o.tagName==='OUTPUT')o.textContent=e.target.value;liveStep(i,f,+e.target.value);sumUpd(i)};
 $('seq').onchange=e=>{const f=e.target.dataset.f;if(!f)return;const i=+e.target.closest('.step').dataset.i;
   seq[i][f]=Math.max(+e.target.min,Math.min(+e.target.max,+e.target.value||0));if(f==='secs')e.target.value=seq[i][f];store.set('melkSeq',seq)};
 /* arrastar para reordenar */
@@ -812,7 +835,7 @@ $('seq').onchange=e=>{const f=e.target.dataset.f;if(!f)return;const i=+e.target.
 })();
 async function stepSeq(){
   if(!seqOn||!seq.length)return;
-  seqI=(seqI+1)%seq.length;const s=seq[seqI];drawSeq();
+  seqI=(seqI+1)%seq.length;const s=seq[seqI];drawSeq();setTimeout(centerCur,80);
   if(s.col){beamCol(s.col);await send(P.rgb(...s.col));await send(P.bri(s.bri??+$('bri').value))}
   else await playEffect(s.id,s.rev,s.spd,s.bri??+$('bri').value);
   seqT=setTimeout(stepSeq,s.secs*1000);
@@ -927,7 +950,7 @@ function showTab(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
   const slot=document.querySelector(`.slot[data-slot="${t}"]`);if(slot)slot.appendChild($('ctlBox'));
-  $('scrMain').classList.toggle('onHome',t==='home');store.set('melkTab',t);if(t==='efeitos')placeCtl();if(t==='home')drawHome();window.scrollTo(0,0);
+  $('scrMain').classList.toggle('onHome',t==='home');store.set('melkTab',t);if(t==='efeitos')placeCtl();if(t==='home')drawHome();if(t==='seq')setTimeout(centerCur,150);window.scrollTo(0,0);
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)};
 const navIc=t=>document.querySelector(`.tabs button[data-t="${t}"] svg`).outerHTML;
