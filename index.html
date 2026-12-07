@@ -520,8 +520,17 @@ const P={
   timer:(h,m,kind,mask)=>frame(0x82,[h,m,0x00,kind,mask]),
   clock:(d=new Date())=>[0x7E,0x06,0x83,d.getHours(),d.getMinutes(),d.getSeconds(),d.getDay(),0x00,0xEF],
 };
+let pwOn=null; // estado da fita: null = desconhecido (logo após conectar)
 function send(bytes){
   if(!ch){showMsg('Conecte primeiro à fita.');return Promise.resolve()}
+  const cmd=bytes[2];
+  if(cmd===0x04)pwOn=bytes[3]!==0;
+  else if((cmd===0x03||cmd===0x05||(cmd===0x07&&bytes[3]===1))&&pwOn!==true){
+    // Pediu para mostrar algo com a fita desligada (ou estado desconhecido): liga antes.
+    pwOn=true;const on=new Uint8Array(P.power(true));
+    busy=busy.then(()=>ch.writeValueWithoutResponse?ch.writeValueWithoutResponse(on):ch.writeValue(on)).then(()=>sleep(60)).catch(()=>{});
+    if(typeof pwMark==='function')pwMark(true);
+  }
   const data=new Uint8Array(bytes);
   busy=busy.then(()=>ch.writeValueWithoutResponse?ch.writeValueWithoutResponse(data):ch.writeValue(data)).then(()=>sleep(30)).catch(e=>showMsg('Falha ao enviar: '+e.message));
   return busy;
@@ -541,7 +550,7 @@ async function connect(){
     }
     if(!srv)throw err;
     const s=await srv.getPrimaryService(0xfff0);
-    ch=await s.getCharacteristic(0xfff3);
+    ch=await s.getCharacteristic(0xfff3);pwOn=null;
     try{const n=await s.getCharacteristic(0xfff4);await n.startNotifications()}catch(_){}
     await send(P.clock());
     setStatus(true,'Tudo pronto!');$('stSub').textContent=(dev.name||'MELK').trim();orbState('ok','Conectado!',(dev.name||'').trim());
