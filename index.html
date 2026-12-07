@@ -299,6 +299,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .step canvas.sth{flex:none;width:52px;height:52px;border-radius:12px;background:#07050c;border:1px solid rgba(47,180,255,.2)}
 .swc{flex:none;width:18px;height:18px;border-radius:6px;box-shadow:0 0 8px currentColor,inset 0 0 0 1px #fff3}
 .step .p input:disabled{opacity:.4}
+.step b{cursor:pointer}
 .step.cur{border-color:var(--neon);box-shadow:0 0 0 1px var(--neon),0 0 18px var(--glow)}
 .step .acts{display:flex;gap:6px}
 .step .acts button{min-width:40px;min-height:40px;border-radius:12px}
@@ -376,7 +377,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   <div class="tab" id="t-seq">
     <section class="card">
       <h3>Minha playlist</h3>
-      <p class="lead">Junte efeitos e cores em sequência. Cada item tem a própria duração, velocidade e brilho.</p>
+      <p class="lead">Junte efeitos e cores em sequência. Cada item tem a própria duração, velocidade e brilho. Toque num item para tocar a partir dele.</p>
       <div class="seq" id="seq"></div>
       <div class="play"><button class="pl" id="sPlay">▶ Tocar playlist</button><button id="sStop">■ Parar</button></div>
       <h4>PLAYLISTS SALVAS</h4>
@@ -756,7 +757,11 @@ const addColStep=()=>{seq.push({col:[...lastCol],secs:15,bri:+$('bri').value});d
 $('addCol').onclick=addColStep;
 $('addSeq').onclick=()=>{if(curKind==='color')return addColStep();if(cur.id==null){showMsg('Escolha um efeito ou uma cor primeiro.');return}
   seq.push({id:cur.id,secs:15,spd:+$('spd').value,bri:+$('bri').value});drawSeq();showMsg('Adicionado à playlist: '+nameOf(cur.id))};
-$('seq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.step').dataset.i;
+$('seq').onclick=e=>{const b=e.target.closest('button');
+  if(!b){const st=e.target.closest('.step');if(!st||e.target.closest('.p'))return;
+    if(!ch){showMsg('Conecte primeiro à fita.');return}
+    clearTimeout(seqT);seqOn=true;seqI=+st.dataset.i-1;stepSeq();return}
+  const i=+b.closest('.step').dataset.i;
   if(b.dataset.a==='del')seq.splice(i,1);else if(b.dataset.a==='up'&&i>0)[seq[i-1],seq[i]]=[seq[i],seq[i-1]];drawSeq()};
 $('seq').oninput=e=>{const f=e.target.dataset.f;if(!f||!e.target.value)return;const st=seq[+e.target.closest('.step').dataset.i];if(st)st[f]=+e.target.value};
 $('seq').onchange=e=>{const f=e.target.dataset.f;if(!f)return;const i=+e.target.closest('.step').dataset.i;
