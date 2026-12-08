@@ -144,6 +144,7 @@ h4{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px;letter-spac
   </div>
   <details class="help"><summary>Não conectou?</summary><ol>
     <li>Feche por completo o outro app da fita, como o Lotus Lamp X (arraste para fora dos apps recentes).</li>
+    <li>Fique a menos de 3 metros da fita, sem paredes no meio.</li>
     <li>Desligue e ligue o Bluetooth do celular.</li>
     <li>Tire a fita da tomada por 5 segundos e ligue de novo.</li>
     <li>Se a fita estiver pareada nas configurações do aparelho, remova o pareamento. O Chrome conecta direto.</li>
@@ -583,38 +584,91 @@ function send(bytes){
     if(typeof pwMark==='function')pwMark(true);
   }
   const data=new Uint8Array(bytes);
-  busy=busy.then(()=>ch.writeValueWithoutResponse?ch.writeValueWithoutResponse(data):ch.writeValue(data)).then(()=>sleep(30)).catch(e=>showMsg('Falha ao enviar: '+e.message));
+  const wr=()=>{if(!ch)throw new Error('sem conexão');return ch.writeValueWithoutResponse?ch.writeValueWithoutResponse(data):ch.writeValue(data)};
+  // tenta de novo se o Bluetooth estiver ocupado; se a conexão caiu, reconecta sozinho
+  busy=busy.then(wr).catch(()=>sleep(150).then(wr)).then(()=>sleep(30)).catch(e=>{
+    if(dev&&!dev.gatt.connected)autoReconnect();else showMsg('A fita não recebeu o comando. Tente de novo.')});
   return busy;
 }
 
+/* ===== Conexão =====
+   - cada tentativa tem tempo limite (o connect do Android às vezes trava)
+   - repete a sequência inteira (conectar + serviço + característica), com pausas crescentes
+   - lembra a fita: reconecta sem abrir a lista e volta sozinha se a conexão cair */
+const withTO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('Tempo esgotado')),ms))]);
+let manualDisc=false,linking=false,needPick=false,lastErr=null;
+async function link(d,tries=5,label='Conectando…'){
+  linking=true;lastErr=null;
+  try{
+    for(let i=1;i<=tries;i++){
+      setStatus(false,'Conectando a '+(d.name||'fita').trim()+'…');orbState('busy',label,'Tentativa '+i+' de '+tries);
+      try{
+        if(d.gatt.connected&&i>1){try{d.gatt.disconnect()}catch(_){};await sleep(300)}
+        const srv=await withTO(d.gatt.connect(),10000);
+        await sleep(i===1?150:400); // o Android precisa de um respiro antes de listar os serviços
+        const sv=await withTO(srv.getPrimaryService(0xfff0),6000);
+        const c=await withTO(sv.getCharacteristic(0xfff3),4000);
+        try{const n=await sv.getCharacteristic(0xfff4);n.startNotifications().catch(()=>{})}catch(_){}
+        return c;
+      }catch(e){lastErr=e;try{d.gatt.disconnect()}catch(_){};await sleep(Math.min(500*i,2000))}
+    }
+    throw lastErr||new Error('Falha ao conectar');
+  }finally{linking=false}
+}
+function onDisc(){ch=null;if(linking)return;stopSeq();
+  if(manualDisc){setStatus(false,'Desconectado');orbState('','Conectar');return}
+  autoReconnect()}
+let reconT=null;
+async function autoReconnect(){if(linking||!dev||ch)return;clearTimeout(reconT);
+  setStatus(false,'Reconectando…');
+  for(let k=0;k<3&&!ch&&!manualDisc;k++){
+    try{ch=await link(dev,3,'Reconectando…');pwOn=null;ready(false);return}catch(e){await sleep(1500*(k+1))}
+  }
+  if(!ch){setStatus(false,'Fita desconectada');orbState('','Reconectar');showMsg('A fita desconectou e não voltou. Chegue mais perto e toque em Conectar, no topo.')}
+}
+function ready(first){
+  send(P.clock());
+  setStatus(true,'Tudo pronto!');$('stSub').textContent=(dev.name||'MELK').trim();
+  try{localStorage.setItem('melkDev',dev.id)}catch(_){}
+  needPick=false;manualDisc=false;
+  return first;
+}
+const FAIL_TIPS='Não conectou. Dicas: 1) feche o app Lotus Lamp X ou outro app da fita; 2) chegue a menos de 3 metros; 3) desligue e ligue o Bluetooth; 4) se a fita aparece como pareada nas configurações do Bluetooth do celular, toque em "Esquecer". Depois, tente de novo.';
 async function connect(){
   showMsg('');
   if(!navigator.bluetooth){showMsg('Este navegador não tem Bluetooth. Abra a página no Chrome (Android ou computador) ou no Bluefy (iPhone).');return}
+  if(linking)return;manualDisc=false;
   try{
-    setStatus(false,'Escolha sua fita na lista (nome com MELK ou ELK)');orbState('busy','Procurando…');
-    dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'MELK'},{namePrefix:'ELK'},{services:[0xfff0]}],optionalServices:[0xfff0]});
-    dev.addEventListener('gattserverdisconnected',()=>{ch=null;setStatus(false,'Fita desconectada');orbState('', 'Reconectar');stopSeq();showMsg('A fita desconectou. Toque em Conectar, no topo, para voltar.')});
-    let srv=null,err=null;
-    for(let i=1;i<=4&&!srv;i++){
-      setStatus(false,'Conectando a '+(dev.name||'fita').trim()+'…');orbState('busy','Conectando…','Tentativa '+i+' de 4');
-      try{srv=await dev.gatt.connect()}catch(e){err=e;try{dev.gatt.disconnect()}catch(_){};await sleep(1200)}
+    // 1) já conhecemos a fita? conecta direto, sem abrir a lista
+    if(dev&&!needPick){
+      try{ch=await link(dev,3)}catch(e){needPick=true;throw e}
+    }else{
+      setStatus(false,'Escolha sua fita na lista (nome com MELK ou ELK)');orbState('busy','Procurando…');
+      const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'MELK'},{namePrefix:'ELK'},{services:[0xfff0]}],optionalServices:[0xfff0]});
+      if(dev!==d){dev=d;dev.addEventListener('gattserverdisconnected',onDisc)}
+      ch=await link(dev,5);
     }
-    if(!srv)throw err;
-    const s=await srv.getPrimaryService(0xfff0);
-    ch=await s.getCharacteristic(0xfff3);pwOn=null;
-    try{const n=await s.getCharacteristic(0xfff4);await n.startNotifications()}catch(_){}
-    await send(P.clock());
-    setStatus(true,'Tudo pronto!');$('stSub').textContent=(dev.name||'MELK').trim();orbState('ok','Conectado!',(dev.name||'').trim());
+    pwOn=null;ready(true);
+    orbState('ok','Conectado!',(dev.name||'').trim());
     if(app.dataset.screen==='connect')await sleep(1500);
     go('main');orbState('','Conectar');if(!store.get('melkFirstOk',false)){store.set('melkFirstOk',true);showMsg('Conectado! Escolha uma cor ou um efeito para começar.')}
   }catch(e){
-    setStatus(false,e.name==='NotFoundError'?'Nenhuma fita escolhida':'Não foi possível conectar');
-    if(e.name==='NotFoundError')orbState('','Conectar');else{orbState('fail','Tentar de novo');setTimeout(()=>$('orb').classList.remove('fail'),600)}
-    showMsg(e.name==='NotFoundError'?'Nenhuma fita escolhida. Se ela não aparece na lista, feche o outro app da fita e tente de novo.':
+    const pick=e.name==='NotFoundError';
+    setStatus(false,pick?'Nenhuma fita escolhida':'Não foi possível conectar');
+    if(pick)orbState('','Conectar');else{orbState('fail','Tentar de novo');setTimeout(()=>$('orb').classList.remove('fail'),600)}
+    showMsg(pick?'Nenhuma fita escolhida. Se ela não aparece na lista, feche o outro app da fita e chegue mais perto.':
       e.name==='SecurityError'?'O Bluetooth foi bloqueado aqui. Abra a página direto no Chrome, fora de outros apps.':
-      /Connection/i.test(e.message)?'A fita não aceitou a conexão. Feche o outro app da fita, desligue e ligue o Bluetooth e tente de novo.':'Erro: '+e.message);
+      needPick?'Não achei a fita conhecida. Toque em Conectar de novo para escolher na lista.':FAIL_TIPS);
   }
 }
+// Ao abrir o app: se o navegador lembra a fita, conecta sozinho
+(async()=>{try{if(!navigator.bluetooth||!navigator.bluetooth.getDevices)return;const id=localStorage.getItem('melkDev');if(!id)return;
+  const d=(await navigator.bluetooth.getDevices()).find(x=>x.id===id);if(!d)return;dev=d;dev.addEventListener('gattserverdisconnected',onDisc);
+  setStatus(false,'Procurando '+(d.name||'a fita').trim()+'…');
+  ch=await link(dev,3);pwOn=null;ready(true);orbState('ok','Conectado!',(dev.name||'').trim());
+  if(app.dataset.screen==='connect'){await sleep(900);go('main')}orbState('','Conectar')}catch(e){setStatus(false,'Desconectado');orbState('','Conectar')}})();
+// Voltou para a página e a conexão tinha caído? Reconecta.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dev&&!ch&&!manualDisc&&!linking)autoReconnect()});
 $('bCon').onclick=connect;
 const pwMark=on=>{$('bOn').classList.toggle('sel',on);$('bOff').classList.toggle('sel',!on);$('pwSt').textContent=on?'Fita ligada':'Fita desligada'};
 $('bOn').onclick=()=>{send(P.power(true));pwMark(true)};
@@ -1038,7 +1092,7 @@ $('bSet').onclick=()=>{sheet.classList.add('open');$('setX').focus()};
 const closeSheet=()=>sheet.classList.remove('open');
 $('setX').onclick=closeSheet;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('setTour').onclick=()=>{closeSheet();tour()};
-$('setDisc').onclick=()=>{closeSheet();stopSeq();try{dev&&dev.gatt.disconnect()}catch(e){};ch=null;setStatus(false,'Desconectado');go('connect')};
+$('setDisc').onclick=()=>{closeSheet();stopSeq();manualDisc=true;needPick=true;try{dev&&dev.gatt.disconnect()}catch(e){};ch=null;setStatus(false,'Desconectado');go('connect')};
 
 if(!navigator.bluetooth)$('cStat').textContent='Este navegador não tem Bluetooth. Abra a página no Chrome ou, no iPhone, no Bluefy.';
 go(store.get('melkIntro',false)?'connect':'intro');dotUpd();
